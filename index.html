@@ -67,7 +67,7 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .chk.on{background:var(--acc);border-color:var(--acc)}
 .chk.on::after{content:"";position:absolute;inset:6.5px;border-radius:50%;background:var(--bg)}
 .tag{color:var(--acc)}
-.wl{border-bottom:1px dotted var(--acc)}
+.wl{text-decoration:underline;text-underline-offset:3px}
 .sec{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px}
 .sec .link{background:none;border:0;color:var(--acc);font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:4px}
 .note{display:block;padding:16px 18px;background:var(--surf);border:1px solid var(--line);border-radius:22px;margin-bottom:10px}
@@ -87,7 +87,7 @@ nav button.on{background:var(--ink);color:var(--bg)}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:94dvh;background:var(--surf);border-radius:28px 28px 0 0;border:1px solid var(--line);border-bottom:0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:21}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:calc(100dvh - 16px - env(safe-area-inset-top));background:var(--surf);border-radius:28px 28px 0 0;border:1px solid var(--line);border-bottom:0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1),height .2s;display:flex;flex-direction:column;z-index:21}
 .sheet.on{transform:none}
 .grab{width:38px;height:4px;border-radius:4px;background:var(--line);margin:10px auto 4px;flex:none}
 .sh-top{padding:8px 18px 4px;flex:none}
@@ -98,7 +98,16 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .e-title{border:0;outline:0;background:none;font:600 26px/1.2 var(--serif);width:100%;padding:6px 0}
 .e-title::placeholder,#e-body::placeholder{color:var(--mut);opacity:.7}
-#e-body{border:0;outline:0;background:none;resize:none;min-height:150px;flex:1;font:16px/1.6 var(--serif);width:100%}
+.sheet[data-mode=edit][data-type=note]{height:calc(100dvh - 16px - env(safe-area-inset-top))}
+.edwrap{position:relative}
+.mir,#e-body{font:16px/1.6 var(--serif);padding:0;margin:0;border:0;width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:normal}
+.mir{position:absolute;inset:0;color:var(--ink);pointer-events:none;overflow:hidden}
+.mir i{font-style:normal}.mir .br{color:transparent}.mir .wu{text-decoration:underline;text-underline-offset:3px}
+.mir .tg,.mir .bl{color:var(--acc)}
+#e-body{position:relative;display:block;background:none;outline:0;resize:none;color:transparent;caret-color:var(--ink);min-height:140px;overflow:hidden}
+.sheet[data-type=note] #e-body{min-height:46dvh}
+.tools{flex:none;padding:8px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tg-h{font:600 28px/1.2 var(--serif);color:var(--acc);margin-bottom:8px}
 .meta-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .meta-row input[type=date],.meta-row select{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;outline:0}
 .sheet:not([data-type=task]) .only-task{display:none}
@@ -113,6 +122,18 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .set p{margin:0;color:var(--mut);font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:12px;letter-spacing:.05em;padding:10px 16px;border-radius:999px;opacity:0;transition:.25s;z-index:40;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.grip{width:40px;align-self:stretch;margin:-14px -8px -14px 0;display:flex;align-items:center;justify-content:center;touch-action:none;color:var(--mut);flex:none;user-select:none;-webkit-user-select:none}
+.row.drag{position:relative;z-index:6;transition:none;border-color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.row.shift{transition:transform .18s}
+body.dragging{user-select:none;-webkit-user-select:none}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pills:empty{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);max-width:100%}
+.pill.tg{color:var(--acc)}
+.pill .x{border:0;background:none;color:var(--mut);padding:0 0 0 2px;margin:0;font-size:15px;line-height:1;width:20px;height:20px}
+.sh-body .pills{margin-top:0}
+.chipin{padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);outline:none;width:100%}
+.chipin:focus{border-color:var(--acc)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -140,7 +161,11 @@ const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const TAG_RE=/(^|[\s(])#([\p{L}\p{N}_\/-]+)/gu;
 const LINK_RE=/\[\[([^\]\n]+?)\]\]/g;
 const fmt=t=>esc(t).replace(TAG_RE,'$1<span class="tag">#$2</span>').replace(LINK_RE,'<span class="wl">$1</span>');
-const prev=(t,n)=>String(t||'').replace(/\s+/g,' ').trim().slice(0,n);
+const prev=(t,n)=>String(t||'').replace(LINK_RE,'$1').replace(/\s+/g,' ').trim().slice(0,n);
+const snip=(t,n)=>{const s=String(t||'').replace(/^[ \t]*[-*] /gm,'• ').replace(LINK_RE,'\u0001$1\u0002').replace(/\s+/g,' ').trim().slice(0,n);
+  let h=esc(s).replace(TAG_RE,'$1<span class="tag">#$2</span>');const o=(h.match(/\u0001/g)||[]).length,c=(h.match(/\u0002/g)||[]).length;
+  h=h.replace(/\u0001/g,'<span class="wl">').replace(/\u0002/g,'</span>');if(o>c)h+='</span>';return h};
+const lineStart=(v,a)=>a<=0?0:v.lastIndexOf('\n',a-1)+1;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 
 /* ---------- dot-matrix type (5x7) ---------- */
@@ -157,26 +182,42 @@ const IC={
   grocery:'<path d="M4 9h16l-1.5 9a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7L4 9z"/><path d="M8 9l3-5M16 9l-3-5"/>',
   notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
   graph:'<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8 8l3 8M16.5 8l-3.5 8M8.2 7h7.6"/>',
-  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>'};
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${IC[k]}</svg>`;
 
 /* ---------- state ---------- */
 const KEY='dotpad.v1';
 let S,IDX;
-function seed(){const n=Date.now(),mk=(type,title,body='',x={})=>({id:uid(),type,title,body,done:false,due:'',cat:'Other',created:n,updated:n,...x});
+function seed(){const n=Date.now(),mk=(type,title,body='',x={})=>({id:uid(),type,title,body,done:false,due:'',cat:'Other',created:n,updated:n,tags:[],links:[],...x});
   return[
-   mk('note','Start here','Dotpad keeps tasks, groceries and notes in one place.\n\nLink things with [[Weekly plan]] and tag with #dotpad. Open the GRAPH tab to see how everything connects.\n\nEverything is stored on this device. Export a markdown backup from settings.'),
-   mk('note','Weekly plan','Sunday reset. Review [[Start here]] and pick three priorities. #home'),
-   mk('task','Plan the week','Details in [[Weekly plan]] #home',{due:ymd(new Date())}),
-   mk('task','Try the graph view #dotpad'),
-   mk('grocery','Oat milk','',{cat:'Dairy & eggs'}),mk('grocery','Coffee beans','',{cat:'Pantry'}),mk('grocery','Lemons','',{cat:'Produce'})]}
+   mk('note','Start here','Dotpad keeps tasks, groceries and notes in one place.\n\nUse + LINK and + TAG at the bottom of any note to connect things. Open the GRAPH tab to see how everything connects.\n\nEverything is stored on this device. Export a markdown backup from settings.',{links:['Weekly plan'],tags:['dotpad']}),
+   mk('note','Weekly plan','Sunday reset. Pick three priorities.',{links:['Start here'],tags:['home']}),
+   mk('task','Plan the week','Details are in the weekly plan.',{due:ymd(new Date()),links:['Weekly plan'],tags:['home']}),
+   mk('task','Try the graph view','',{tags:['dotpad']}),
+   mk('grocery','Oat milk','',{cat:'Dairy & eggs',tags:['grocery']}),mk('grocery','Coffee beans','',{cat:'Pantry',tags:['grocery']}),mk('grocery','Lemons','',{cat:'Produce',tags:['grocery']})]}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!Array.isArray(S.items)){S={items:seed(),settings:{theme:'auto',lastBackup:null}};save()}
-  S.settings=S.settings||{theme:'auto',lastBackup:null}}
+  S.settings=S.settings||{theme:'auto',lastBackup:null};
+  let dirty=false;S.items.forEach(i=>{if(extractTokens(i))dirty=true});
+  if(!S.settings.v2){S.items.forEach(i=>{if(i.type==='grocery'&&!i.tags.includes('grocery'))i.tags.push('grocery')});S.settings.v2=1;dirty=true}
+  if(dirty)save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('STORAGE FULL - EXPORT A BACKUP')}}
-function parse(it){const t=it.title+'\n'+(it.body||'');const tags=new Set();for(const m of t.matchAll(TAG_RE))tags.add(m[2].toLowerCase());
-  const links=[];for(const m of t.matchAll(LINK_RE))links.push(m[1].trim());return{tags:[...tags],links}}
-function reindex(){const by=new Map(),back=new Map(),P=new Map();
+function parse(it){const t=it.title+'\n'+(it.body||'');const tags=new Set((it.tags||[]).map(x=>String(x).toLowerCase()));for(const m of t.matchAll(TAG_RE))tags.add(m[2].toLowerCase());
+  const links=[...(it.links||[])];for(const m of t.matchAll(LINK_RE)){const l=m[1].trim();if(l&&!links.some(x=>x.toLowerCase()===l.toLowerCase()))links.push(l)}return{tags:[...tags],links}}
+/* moves inline [[links]] and #tags out of the text and into chip fields */
+function extractTokens(it){let ch=false;const tags=[...(it.tags||[])],links=[...(it.links||[])];
+  const addT=t=>{t=t.toLowerCase();if(!tags.includes(t))tags.push(t)},addL=l=>{l=l.trim();if(l&&!links.some(x=>x.toLowerCase()===l.toLowerCase()))links.push(l)};
+  const clean=t=>{const o=String(t||'');const r=o.replace(LINK_RE,(m,l)=>{addL(l);return''}).replace(TAG_RE,(m,pre,tg)=>{addT(tg);return pre});
+    if(r===o)return o;ch=true;return r.replace(/[ \t]+$/gm,'').replace(/(\S)[ \t]{2,}(?=\S)/g,'$1 ').replace(/\n{3,}/g,'\n\n').trim()};
+  const nt=clean(it.title),nb=clean(it.body);if(ch){it.title=nt||it.title;it.body=nb}
+  if(JSON.stringify(tags)!==JSON.stringify(it.tags||null)||JSON.stringify(links)!==JSON.stringify(it.links||null))ch=true;
+  it.tags=tags;it.links=links;return ch}
+const byOrder=(a,b)=>((a.order||0)-(b.order||0))||(b.created-a.created);
+const minOrder=()=>{const o=S.items.filter(i=>i.type==='task'&&typeof i.order==='number').map(i=>i.order);return o.length?Math.min(...o):0};
+function fixOrder(){const T=S.items.filter(i=>i.type==='task'),miss=T.filter(t=>typeof t.order!=='number'||isNaN(t.order));if(!miss.length)return;
+  const has=T.filter(t=>!miss.includes(t)).map(t=>t.order),m=has.length?Math.min(...has):0;
+  miss.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:b.created-a.created).forEach((t,k)=>{t.order=m-miss.length+k})}
+function reindex(){fixOrder();const by=new Map(),back=new Map(),P=new Map();
   S.items.forEach(i=>by.set(i.title.trim().toLowerCase(),i));
   S.items.forEach(i=>{const p=parse(i);P.set(i.id,p);p.links.forEach(l=>{const t=by.get(l.toLowerCase());if(t&&t.id!==i.id){if(!back.has(t.id))back.set(t.id,[]);if(!back.get(t.id).includes(i))back.get(t.id).push(i)}})});
   IDX={by,back,P}}
@@ -207,14 +248,15 @@ function tagChips(type){const c={};S.items.filter(i=>i.type===type).forEach(i=>I
   const ks=Object.keys(c).sort();if(!ks.length)return'';
   return`<div class="chips"><button class="chip ${!tagF?'on':''}" data-act="tagf" data-t="">ALL</button>${ks.map(t=>`<button class="chip ${tagF===t?'on':''}" data-act="tagf" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`}
 function emptyState(word,msg){return`<div class="empty">${dot(word,22)}<div>${msg}</div></div>`}
+const pillsHTML=p=>{if(!p)return'';const h=p.links.map(l=>`<span class="pill lk" data-act="golink" data-t="${esc(l)}">↗ ${esc(prev(l,24))}</span>`).join('')+p.tags.map(t=>`<span class="pill tg" data-act="tagchip" data-t="${esc(t)}">#${esc(t)}</span>`).join('');return h?`<div class="pills">${h}</div>`:''};
 function taskRow(i){const d=i.due&&dueLabel(i.due);
-  return`<div class="row ${i.done?'done':''}" data-act="edit" data-id="${i.id}"><button class="chk ${i.done?'on':''}" data-act="toggle" data-id="${i.id}" aria-label="Toggle done"></button><div class="grow"><div class="t">${fmt(i.title)}</div>${i.body?`<div class="sub">${esc(prev(i.body,90))}</div>`:''}${d?`<div class="mono due ${d[1]<0?'late':d[1]===0?'today':''}">${d[0]}</div>`:''}</div></div>`}
+  return`<div class="row ${i.done?'done':''}" data-act="edit" data-id="${i.id}"><button class="chk ${i.done?'on':''}" data-act="toggle" data-id="${i.id}" aria-label="Toggle done"></button><div class="grow"><div class="t">${fmt(i.title)}</div>${i.body?`<div class="sub">${snip(i.body,90)}</div>`:''}${d?`<div class="mono due ${d[1]<0?'late':d[1]===0?'today':''}">${d[0]}</div>`:''}${pillsHTML(IDX.P.get(i.id))}</div>${i.done?'':'<div class="grip" data-act="noop" aria-label="Drag to reorder"><svg viewBox="0 0 12 18" width="12" height="18" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/></svg></div>'}</div>`}
 function tasksView(){
   const all=S.items.filter(i=>i.type==='task'&&tagOk(i));
-  const open=all.filter(i=>!i.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:b.created-a.created);
+  const open=all.filter(i=>!i.done).sort(byOrder);
   const done=all.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   return`<form class="qa" id="qa" data-type="task"><input name="t" placeholder="Add a task" enterkeyhint="done" autocomplete="off"><button aria-label="Add">+</button></form>`+tagChips('task')+
-   (open.length?open.map(taskRow).join(''):emptyState('CLEAR','Nothing open. Enjoy it.'))+
+   (open.length?'<div id="tlist">'+open.map(taskRow).join('')+'</div>':emptyState('CLEAR','Nothing open. Enjoy it.'))+
    (done.length?`<div class="sec"><button class="link" style="color:var(--mut)" data-act="donetoggle">${showDone?'HIDE':'SHOW'} DONE (${done.length})</button>${showDone?'<button class="link" data-act="cleardone">CLEAR</button>':''}</div>${showDone?done.map(taskRow).join(''):''}`:'')}
 function groRow(i){return`<div class="row sm ${i.done?'done':''}" data-act="edit" data-id="${i.id}"><button class="chk ${i.done?'on':''}" data-act="toggle" data-id="${i.id}" aria-label="Toggle"></button><div class="grow t">${fmt(i.title)}</div></div>`}
 function groceryView(){
@@ -228,7 +270,7 @@ function notesList(){const s=q.trim().toLowerCase();
   const l=S.items.filter(i=>i.type==='note'&&tagOk(i)&&(!s||(i.title+' '+i.body).toLowerCase().includes(s))).sort((a,b)=>b.updated-a.updated);
   if(!l.length)return emptyState('NONE',s?'No matches.':'No notes yet. Tap + to write one.');
   return l.map(i=>{const p=IDX.P.get(i.id),bl=(IDX.back.get(i.id)||[]).length,d=new Date(i.updated);
-    return`<a class="note" data-act="edit" data-id="${i.id}"><h3>${fmt(i.title)}</h3>${i.body?`<p>${fmt(prev(i.body,160))}</p>`:''}<div class="meta mono"><span>${MON[d.getMonth()]} ${d.getDate()}</span>${p.links.length?`<span>${p.links.length} LINKS</span>`:''}${bl?`<span>${bl} BACKLINKS</span>`:''}</div></a>`}).join('')}
+    return`<a class="note" data-act="edit" data-id="${i.id}"><h3>${fmt(i.title)}</h3>${i.body?`<p>${snip(i.body,160)}</p>`:''}${pillsHTML(p)}<div class="meta mono"><span>${MON[d.getMonth()]} ${d.getDate()}</span>${p.links.length?`<span>${p.links.length} LINKS</span>`:''}${bl?`<span>${bl} BACKLINKS</span>`:''}</div></a>`}).join('')}
 function notesView(){return`<input class="sq" id="sq" placeholder="Search notes" value="${esc(q)}" autocomplete="off" style="margin-bottom:6px">`+tagChips('note')+`<div id="list">${notesList()}</div>`}
 function graphView(){const f=G.filters;
   return`<div class="gov"><div class="chips" style="padding:0">${[['note','NOTES'],['task','TASKS'],['grocery','GROCERY'],['tag','TAGS']].map(([k,l])=>`<button class="chip ${f[k]?'on':''}" data-act="gf" data-k="${k}">${l}</button>`).join('')}</div></div><canvas id="gc"></canvas><div class="ginfo mono" id="ginfo"></div><div class="gcard" id="gcard"></div>`}
@@ -250,13 +292,14 @@ function setView(v){if(v===view)return;view=v;tagF=null;q='';render()}
 /* ---------- actions ---------- */
 function addItems(type,text){const n=Date.now();
   const parts=type==='grocery'?text.split(',').map(s=>s.trim()).filter(Boolean):[text.trim()].filter(Boolean);
-  parts.forEach((p,k)=>S.items.push({id:uid(),type,title:p,body:'',done:false,due:'',cat:type==='grocery'?guessCat(p):'Other',created:n+k,updated:n+k}));
+  parts.forEach((p,k)=>{const it={id:uid(),type,title:p,body:'',done:false,due:'',cat:type==='grocery'?guessCat(p):'Other',created:n+k,updated:n+k,tags:type==='grocery'?['grocery']:[],links:[],...(type==='task'?{order:minOrder()-1}:{})};extractTokens(it);S.items.push(it)});
   if(parts.length){focusQA=true;commit()}}
 function toggle(id){const i=S.items.find(x=>x.id===id);if(!i)return;i.done=!i.done;i.doneAt=i.done?Date.now():0;i.updated=Date.now();commit()}
 
 /* ---------- editor sheet ---------- */
-let sheetOpen=false,mode=null,ED=null;
-function showSheet(html,m,type){const s=$('#sheet');s.innerHTML=html;mode=m;if(type)s.dataset.type=type;else delete s.dataset.type;
+let sheetOpen=false,mode=null,ED=null,CM=null;
+function flushEditor(){if(sheetOpen&&mode==='edit'&&ED){finishEditor();save();reindex()}}
+function showSheet(html,m,type){const s=$('#sheet');s.innerHTML=html;mode=m;s.dataset.mode=m;if(type)s.dataset.type=type;else delete s.dataset.type;
   if(!sheetOpen){sheetOpen=true;history.pushState({sheet:1},'')}
   $('#scrim').classList.add('on');s.classList.add('on')}
 function hideSheet(){if(mode==='edit')finishEditor();sheetOpen=false;mode=null;ED=null;$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');if(document.activeElement)document.activeElement.blur();commit()}
@@ -264,29 +307,32 @@ function closeSheet(){if(!sheetOpen)return;if(history.state&&history.state.sheet
 window.addEventListener('popstate',()=>{if(sheetOpen)hideSheet()});
 
 function openEditor(id,type,preset){
-  if(sheetOpen&&mode==='edit')finishEditor();
+  flushEditor();
   const ex=id?S.items.find(i=>i.id===id):null;const n=Date.now();
   ED={isNew:!ex,it:ex?{...ex}:{id:uid(),type:type||'note',title:'',body:'',done:false,due:'',cat:'Other',created:n,updated:n,...(preset||{})}};
-  const it=ED.it,back=(IDX.back.get(it.id)||[]);
+  ED.it.tags=[...(ED.it.tags||[])];ED.it.links=[...(ED.it.links||[])];if(ED.isNew&&ED.it.type==='grocery'&&!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');CM=null;
+  const it=ED.it,back=(IDX.back.get(it.id)||[]),outl=[...new Set(((IDX.P.get(it.id)||{links:[]}).links).map(l=>IDX.by.get(l.toLowerCase())).filter(x=>x&&x.id!==it.id))];
   showSheet(`<div class="grab"></div><div class="sh-top"><div class="seg">${['task','grocery','note'].map(t=>`<button data-act="ty" data-t="${t}" class="${it.type===t?'on':''}">${t.toUpperCase()}</button>`).join('')}</div></div>
   <div class="sh-body">
    <input id="e-title" class="e-title" placeholder="Title" value="${esc(it.title)}" autocomplete="off">
    <div class="meta-row only-task"><button class="chk ${it.done?'on':''}" id="e-done" data-act="edone" aria-label="Done"></button><span class="mono">DUE</span><input type="date" id="e-due" value="${esc(it.due||'')}"><button class="chip" data-act="due" data-d="0">TODAY</button><button class="chip" data-act="due" data-d="1">TMRW</button><button class="chip" data-act="due" data-d="-1">NONE</button></div>
    <div class="meta-row only-grocery"><span class="mono">AISLE</span><select id="e-cat">${CATS.map(c=>`<option ${c===it.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
-   <textarea id="e-body" placeholder="Write here. Use [[links]] to connect and #tags to group.">${esc(it.body)}</textarea>
-   <div class="sug" id="sug"></div>
-   <div class="meta-row"><button class="chip" data-act="ins" data-s="[[">[[ LINK ]]</button><button class="chip" data-act="ins" data-s="#">#TAG</button></div>
+   <div class="edwrap"><div class="mir" id="e-mirror" aria-hidden="true"></div><textarea id="e-body" placeholder="Write here. Add links and tags with the buttons below.">${esc(it.body)}</textarea></div>
+   <div class="pills" id="chips"></div>
    ${back.length?`<div><div class="mono" style="margin-bottom:6px">LINKED FROM</div><div class="meta-row">${back.map(b=>`<button class="chip" data-act="edit" data-id="${b.id}">${esc(prev(b.title,28))}</button>`).join('')}</div></div>`:''}
   </div>
+  <div class="tools"><div class="sug" id="sug"></div><input id="chipin" class="chipin" hidden autocomplete="off" autocapitalize="none" enterkeyhint="done"><div class="meta-row"><button class="chip" data-act="bullet">• LIST</button><button class="chip" data-act="addlink">+ LINK</button><button class="chip" data-act="addtag">+ TAG</button><span class="only-task"><button class="chip" data-act="totop">↑ TOP</button></span></div></div>
   <div class="sh-foot"><button class="btn danger" data-act="del">${ED.isNew?'DISCARD':'DELETE'}</button><button class="btn pri" data-act="close">DONE</button></div>`,'edit',it.type);
+  syncEd();renderChips();
   if(ED.isNew&&!(preset&&preset.title))setTimeout(()=>{const t=$('#e-title');if(t)t.focus()},320)}
 function readEditor(){if(!ED||!$('#e-title'))return;const it=ED.it;it.title=$('#e-title').value.trim();it.body=$('#e-body').value.replace(/\s+$/,'');it.due=$('#e-due').value||'';it.cat=$('#e-cat').value}
-function finishEditor(){if(!ED)return;readEditor();const it=ED.it;
+function finishEditor(){if(!ED)return;readEditor();const it=ED.it;extractTokens(it);
   if(!it.title&&!it.body){if(!ED.isNew){it.title='Untitled'}else return}
   if(!it.title)it.title=prev(it.body.split('\n')[0],60)||'Untitled';
   if(it.type==='grocery'&&ED.isNew)it.cat=it.cat==='Other'?guessCat(it.title):it.cat;
+  if(it.type==='task'&&typeof it.order!=='number')it.order=minOrder()-1;
   const ex=S.items.find(i=>i.id===it.id);
-  if(ex){const changed=['title','body','due','cat','type','done'].some(k=>ex[k]!==it[k]);Object.assign(ex,it);if(changed)ex.updated=Date.now()}
+  if(ex){const changed=['title','body','due','cat','type','done'].some(k=>ex[k]!==it[k])||JSON.stringify([ex.tags||[],ex.links||[]])!==JSON.stringify([it.tags,it.links]);Object.assign(ex,it);if(changed)ex.updated=Date.now()}
   else{it.updated=Date.now();S.items.push(it)}
   ED=null}
 function updateSug(){const ta=$('#e-body');if(!ta)return;const before=ta.value.slice(0,ta.selectionStart),m=before.match(/\[\[([^\]\n]*)$/),box=$('#sug');
@@ -297,7 +343,70 @@ function updateSug(){const ta=$('#e-body');if(!ta)return;const before=ta.value.s
   if(m[1].trim()&&!IDX.by.has(s.trim()))h+=`<button class="chip" data-act="pick" data-t="${esc(m[1].trim())}" style="color:var(--acc)">+ ${esc(prev(m[1].trim(),24))}</button>`;
   box.innerHTML=h}
 function insertAtCaret(str,replaceFrom){const ta=$('#e-body');const a=replaceFrom!=null?replaceFrom:ta.selectionStart,b=ta.selectionEnd;
-  ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);const p=a+str.length;ta.focus();ta.setSelectionRange(p,p);updateSug()}
+  ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);const p=a+str.length;ta.focus();ta.setSelectionRange(p,p);syncEd();updateSug()}
+
+/* ---------- editor text: live preview, bullets ---------- */
+function mirrorHTML(t){let h=esc(t);
+  h=h.replace(/^([ \t]*)([-*])(?= )/gm,'$1<span class="bl">$2</span>');
+  h=h.replace(TAG_RE,'$1<span class="tg">#$2</span>');
+  h=h.replace(LINK_RE,'<i class="br">[[</i><span class="wu">$1</span><i class="br">]]</i>');
+  return h+' '}
+function syncEd(){const ta=$('#e-body'),m=$('#e-mirror');if(!ta||!m)return;m.innerHTML=mirrorHTML(ta.value);ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
+function edText(ta,text){ta.focus();let ok=false;try{ok=text===''?document.execCommand('delete'):document.execCommand('insertText',false,text)}catch(e){}
+  if(!ok){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}}
+function toggleBullet(){const ta=$('#e-body');if(!ta)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,ls=lineStart(v,a),eb=(b>a&&v[b-1]==='\n')?b-1:b;let le=v.indexOf('\n',eb);if(le<0)le=v.length;
+  const lines=v.slice(ls,le).split('\n'),isB=l=>/^\s*[-*] /.test(l),nb=lines.filter(l=>l.trim()),all=nb.length>0&&nb.every(isB);
+  const out=lines.map(l=>all?l.replace(/^(\s*)[-*] /,'$1'):(!l.trim()?(lines.length===1?'- ':l):isB(l)?l:l.replace(/^(\s*)/,'$1- '))).join('\n');
+  ta.focus();ta.setSelectionRange(ls,le);edText(ta,out);if(lines.length>1)ta.setSelectionRange(ls,ls+out.length)}
+document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph'))return;
+  if(ta.selectionStart!==ta.selectionEnd)return;const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),m=v.slice(ls,pos).match(/^(\s*)([-*]) (.*)$/);if(!m)return;
+  e.preventDefault();if(!m[3].trim()){ta.setSelectionRange(ls,pos);edText(ta,'')}else edText(ta,'\n'+m[1]+m[2]+' ')});
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.tools button'))e.preventDefault()});
+
+/* ---------- chips (links + tags) ---------- */
+function renderChips(){const box=$('#chips');if(!box||!ED)return;const it=ED.it;
+  box.innerHTML=it.links.map(l=>`<span class="pill lk"><span data-act="golink" data-t="${esc(l)}">↗ ${esc(prev(l,28))}</span><button class="x" data-act="rmchip" data-k="l" data-t="${esc(l)}" aria-label="Remove link">×</button></span>`).join('')
+   +it.tags.map(t=>`<span class="pill tg"><span data-act="tagchip" data-t="${esc(t)}">#${esc(t)}</span><button class="x" data-act="rmchip" data-k="t" data-t="${esc(t)}" aria-label="Remove tag">×</button></span>`).join('')}
+function openChipIn(m){CM=CM===m?null:m;const i=$('#chipin');i.hidden=!CM;$('#sug').innerHTML='';if(CM){i.placeholder=CM==='link'?'Link to a note or task':'Add a tag';i.value='';i.focus();chipSug()}}
+function chipSug(){const i=$('#chipin'),box=$('#sug');if(!i||!CM||!ED)return;const raw=i.value.trim(),v=raw.toLowerCase().replace(/^#/,'');let h='';
+  if(CM==='link'){const have=new Set(ED.it.links.map(x=>x.toLowerCase()));
+    S.items.filter(x=>x.id!==ED.it.id&&!have.has(x.title.toLowerCase())&&x.title.toLowerCase().includes(v)).slice(0,6).forEach(x=>{h+=`<button class="chip" data-act="chippick" data-t="${esc(x.title)}">${esc(prev(x.title,28))}</button>`});
+    if(raw&&!IDX.by.has(v)&&!have.has(v))h+=`<button class="chip" data-act="chippick" data-t="${esc(raw)}" style="color:var(--acc)">+ ${esc(prev(raw,24))}</button>`}
+  else{const all=new Set();S.items.forEach(x=>(IDX.P.get(x.id)||{tags:[]}).tags.forEach(t=>all.add(t)));const have=new Set(ED.it.tags),nv=v.replace(/[^\p{L}\p{N}_\/-]/gu,'');
+    [...all].sort().filter(t=>!have.has(t)&&t.includes(nv)).slice(0,8).forEach(t=>{h+=`<button class="chip" data-act="chippick" data-t="${esc(t)}">#${esc(t)}</button>`});
+    if(nv&&!all.has(nv)&&!have.has(nv))h+=`<button class="chip" data-act="chippick" data-t="${esc(nv)}" style="color:var(--acc)">+ #${esc(nv)}</button>`}
+  box.innerHTML=h}
+function addChip(t){t=String(t||'').trim();if(!t||!ED||!CM)return;
+  if(CM==='link'){const ex=IDX.by.get(t.toLowerCase());if(ex){if(ex.id===ED.it.id)return;t=ex.title}if(!ED.it.links.some(x=>x.toLowerCase()===t.toLowerCase()))ED.it.links.push(t)}
+  else{t=t.replace(/^#/,'').toLowerCase().replace(/[^\p{L}\p{N}_\/-]/gu,'');if(t&&!ED.it.tags.includes(t))ED.it.tags.push(t)}
+  const i=$('#chipin');i.value='';renderChips();chipSug()}
+document.addEventListener('keydown',e=>{if(e.target.id==='chipin'&&e.key==='Enter'){e.preventDefault();addChip(e.target.value)}});
+
+/* ---------- tag sheet (graph) ---------- */
+function openTagSheet(tag){const l=S.items.filter(i=>(IDX.P.get(i.id)||{tags:[]}).tags.includes(tag)).sort((a,b)=>b.updated-a.updated);
+  showSheet(`<div class="grab"></div><div class="sh-body" style="padding-top:12px"><div class="mono">TAG / ${l.length} ITEMS</div><div class="tg-h">#${esc(tag)}</div>${l.map(i=>`<div class="row sm ${i.done?'done':''}" data-act="edit" data-id="${i.id}"><span class="mono" style="width:68px;flex:none">${i.type}</span><div class="grow t">${fmt(i.title)}</div></div>`).join('')}</div><div class="sh-foot"><span></span><button class="btn pri" data-act="close">DONE</button></div>`,'tag')}
+
+/* ---------- drag to reorder tasks ---------- */
+let DR=null,noClick=0;
+function dragStart(e,grip){const row=grip.closest('.row'),list=$('#tlist'),main=$('#main');if(!row||!list)return;
+  const rows=[...list.children],st=main.scrollTop,info=rows.map(r=>{const b=r.getBoundingClientRect();return{el:r,h:b.height,mid:b.top+st+b.height/2}}),oi=rows.indexOf(row);
+  DR={row,rows:info,oi,ni:oi,sy:e.clientY,cy:e.clientY,st,h:info[oi].h+8,pid:e.pointerId};
+  try{grip.setPointerCapture(e.pointerId)}catch(x){}
+  row.classList.add('drag');rows.forEach(r=>{if(r!==row)r.classList.add('shift')});document.body.classList.add('dragging');
+  if(navigator.vibrate)navigator.vibrate(8);DR.timer=setInterval(dragTick,16)}
+function dragTick(){if(!DR)return;const main=$('#main'),r=main.getBoundingClientRect();let v=0;if(DR.cy<r.top+90)v=-9;else if(DR.cy>r.bottom-150)v=9;if(v)main.scrollTop+=v;dragUpdate()}
+function dragUpdate(){if(!DR)return;const dy=(DR.cy-DR.sy)+($('#main').scrollTop-DR.st);DR.row.style.transform=`translateY(${dy}px)`;
+  const c=DR.rows[DR.oi].mid+dy,others=DR.rows.filter((_,i)=>i!==DR.oi);let ni=0;others.forEach(o=>{if(o.mid<c)ni++});DR.ni=ni;
+  others.forEach((o,j)=>{let t=0;if(j>=DR.oi&&j<ni)t=-DR.h;else if(j<DR.oi&&j>=ni)t=DR.h;o.el.style.transform=t?`translateY(${t}px)`:''})}
+function dragEnd(cancel){const D=DR;if(!D)return;DR=null;clearInterval(D.timer);document.body.classList.remove('dragging');noClick=Date.now()+150;
+  if(!cancel&&D.ni!==D.oi){const ids=D.rows.map(r=>r.el.dataset.id),mv=ids.splice(D.oi,1)[0];ids.splice(D.ni,0,mv);
+    const all=S.items.filter(i=>i.type==='task').sort(byOrder),vis=new Set(ids),pos=[];all.forEach((t,i)=>{if(vis.has(t.id))pos.push(i)});
+    pos.forEach((p,k)=>{all[p]=S.items.find(i=>i.id===ids[k])});all.forEach((t,i)=>{t.order=i});commit()}
+  else render()}
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.grip');if(g&&!DR){e.preventDefault();dragStart(e,g)}});
+document.addEventListener('pointermove',e=>{if(DR&&e.pointerId===DR.pid){DR.cy=e.clientY;dragUpdate()}});
+document.addEventListener('pointerup',e=>{if(DR&&e.pointerId===DR.pid)dragEnd(false)});
+document.addEventListener('pointercancel',e=>{if(DR&&e.pointerId===DR.pid)dragEnd(true)});
 
 /* ---------- settings / backup ---------- */
 function openSettings(){const th=S.settings.theme||'auto',lb=S.settings.lastBackup,kb=(JSON.stringify(S).length/1024).toFixed(1);
@@ -309,29 +418,27 @@ function openSettings(){const th=S.settings.theme||'auto',lb=S.settings.lastBack
    <p>Everything lives on this device only. Export a markdown file now and then. It opens in any editor, including Obsidian.</p>
    <p class="mono">${lb?'LAST BACKUP '+new Date(lb).toLocaleDateString():'NEVER BACKED UP'} / ${S.items.length} ITEMS / ${kb} KB</p>
    <button class="btn pri full" data-act="export">EXPORT MARKDOWN</button>
-   ${navigator.canShare?'<button class="btn full" data-act="share">SHARE BACKUP</button>':''}
    <button class="btn full" data-act="import">IMPORT MARKDOWN</button>
    <input type="file" id="imp" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
    <h4 class="mono">Danger zone</h4>
    <button class="btn danger full" data-act="erase">ERASE ALL DATA</button>
   </div><div class="sh-foot"><span></span><button class="btn pri" data-act="close">DONE</button></div>`,'settings')}
-const meta=i=>JSON.stringify({id:i.id,type:i.type,title:i.title,done:!!i.done,due:i.due||'',cat:i.cat||'Other',created:i.created,updated:i.updated}).replace(/>/g,'\\u003e').replace(/</g,'\\u003c');
+const meta=i=>JSON.stringify({id:i.id,type:i.type,title:i.title,done:!!i.done,due:i.due||'',cat:i.cat||'Other',created:i.created,updated:i.updated,order:i.order,tags:i.tags||[],links:i.links||[]}).replace(/>/g,'\\u003e').replace(/</g,'\\u003c');
 function toMarkdown(){let o=`# Dotpad backup\n\nExported ${new Date().toISOString()} - ${S.items.length} items\n\n`;
   [['task','Tasks'],['grocery','Grocery'],['note','Notes']].forEach(([ty,name])=>{const l=S.items.filter(i=>i.type===ty);if(!l.length)return;o+=`\n# ${name}\n\n`;
     l.forEach(i=>{o+=`<!--dot:${meta(i)}-->\n`;
       o+=ty==='note'?`## ${i.title}\n`:`- [${i.done?'x':' '}] ${i.title}${ty==='task'&&i.due?' (due '+i.due+')':''}${ty==='grocery'?' ['+i.cat+']':''}\n`;
-      o+=i.body?`\n${i.body.replace(/<!--\/dot-->/g,'<!-- /dot-->')}\n`:'';o+=`<!--/dot-->\n\n`})});
+      const chips=[...(i.links||[]).map(l=>`[[${l}]]`),...(i.tags||[]).map(t=>'#'+t)].join(' '),txt=[i.body?i.body.replace(/<!--\/dot-->/g,'<!-- /dot-->'):'',chips].filter(Boolean).join('\n\n');
+      o+=txt?`\n${txt}\n`:'';o+=`<!--/dot-->\n\n`})});
   return o}
 function fname(){return`dotpad-backup-${ymd(new Date())}.md`}
 function doExport(){const text=toMarkdown(),b=new Blob([text],{type:'text/markdown'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname();document.body.appendChild(a);a.click();
   setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},1500);S.settings.lastBackup=Date.now();save();toast('BACKUP SAVED TO DOWNLOADS');if(mode==='settings')openSettings()}
-async function doShare(){const f=new File([toMarkdown()],fname(),{type:'text/plain'});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Dotpad backup'});S.settings.lastBackup=Date.now();save();openSettings()}else toast('SHARING NOT SUPPORTED')}catch(e){}}
 function doImport(text){let add=0,upd=0;const re=/<!--dot:(.*?)-->\n[^\n]*\n([\s\S]*?)<!--\/dot-->/g;let m;
   while((m=re.exec(text))){let md;try{md=JSON.parse(m[1])}catch(e){continue}
     if(!md||!md.id||!['task','grocery','note'].includes(md.type))continue;
     const body=m[2].replace(/^\n/,'').replace(/\n$/,'').replace(/<!-- \/dot-->/g,'<!--/dot-->');
-    const it={id:String(md.id),type:md.type,title:String(md.title||'Untitled'),body,done:!!md.done,due:md.due||'',cat:CATS.includes(md.cat)?md.cat:'Other',created:+md.created||Date.now(),updated:+md.updated||Date.now()};
+    const it={id:String(md.id),type:md.type,title:String(md.title||'Untitled'),body,done:!!md.done,due:md.due||'',cat:CATS.includes(md.cat)?md.cat:'Other',created:+md.created||Date.now(),updated:+md.updated||Date.now(),...(typeof md.order==='number'?{order:md.order}:{}),tags:Array.isArray(md.tags)?md.tags.map(String):[],links:Array.isArray(md.links)?md.links.map(String):[]};extractTokens(it);
     const ex=S.items.find(i=>i.id===it.id);
     if(!ex){S.items.push(it);add++}else if(it.updated>ex.updated){Object.assign(ex,it);upd++}}
   commit();toast(add||upd?`IMPORTED ${add} NEW / ${upd} UPDATED`:'NOTHING TO IMPORT');if(mode==='settings')openSettings()}
@@ -370,10 +477,10 @@ function draw(){const x=G.ctx,dpr=devicePixelRatio||1,C=colors(),{x:tx,y:ty,k}=G
     if(n.kind==='note'){x.arc(px,py,r,0,7);x.fill()}
     else if(n.kind==='task'){x.arc(px,py,r,0,7);x.fillStyle=n.item&&n.item.done?C.mut:C.bg;x.fill();x.strokeStyle=n.item&&n.item.done?C.mut:(sel?C.acc:C.ink);x.stroke()}
     else if(n.kind==='grocery'){x.rect(px-r*.85,py-r*.85,r*1.7,r*1.7);x.fillStyle=sel?C.acc:C.mut;x.fill()}
-    else if(n.kind==='tag'){x.arc(px,py,r,0,7);x.fillStyle=C.acc;x.fill()}
+    else if(n.kind==='tag'){const q=r*1.35;x.moveTo(px,py-q);x.lineTo(px+q,py);x.lineTo(px,py+q);x.lineTo(px-q,py);x.closePath();x.fillStyle=C.acc;x.fill()}
     else{x.arc(px,py,r,0,7);x.setLineDash([2,3]);x.strokeStyle=C.mut;x.stroke();x.setLineDash([])}
     if(sel){x.beginPath();x.arc(px,py,r+5,0,7);x.strokeStyle=C.acc;x.lineWidth=1.2;x.stroke()}
-    if(k>.75||sel||(nb&&nb.has(n.id))){x.fillStyle=n.kind==='tag'?C.acc:C.ink;x.font='10px "Space Mono",ui-monospace,monospace';x.textAlign='center';const lb=n.label.length>22?n.label.slice(0,21)+'…':n.label;x.fillText(lb,px,py+r+13)}});
+    if(k>.75||(n.kind==='tag'&&k>.45)||sel||(nb&&nb.has(n.id))){x.fillStyle=n.kind==='tag'?C.acc:C.ink;x.font='10px "Space Mono",ui-monospace,monospace';x.textAlign='center';const lb=n.label.length>22?n.label.slice(0,21)+'…':n.label;x.fillText(lb,px,py+r+13)}});
   x.globalAlpha=1}
 function hit(sx,sy){let best=null,bd=1e9;const{x,y,k}=G.tf;
   for(const n of G.nodes){const d=Math.hypot(n.x*k+x-sx,n.y*k+y-sy);if(d<Math.max(16,nr(n)*k+9)&&d<bd){bd=d;best=n}}return best}
@@ -381,8 +488,8 @@ function gCard(){const c=$('#gcard');if(!c)return;const n=G.nodes.find(n=>n.id==
   $('.fab').style.display=n?'none':'';
   if(!n){c.classList.remove('on');return}
   const lab={note:'NOTE',task:'TASK',grocery:'GROCERY',tag:'TAG',ghost:'UNWRITTEN LINK'}[n.kind];
-  c.innerHTML=`<div class="gt"><div class="mono">${lab} / ${n.deg} CONNECTIONS</div><b>${esc(n.label)}</b></div>`+
-   (n.kind==='tag'?`<button class="btn" data-act="gtag" data-t="${esc(n.label.slice(1))}">FILTER</button>`:
+  c.innerHTML=`<div class="gt"><div class="mono">${lab} / ${n.deg} ${n.kind==='tag'?'ITEMS':'CONNECTIONS'}</div><b>${esc(n.label)}</b></div>`+
+   (n.kind==='tag'?`<button class="btn pri" data-act="gtag" data-t="${esc(n.label.slice(1))}">SHOW</button>`:
     n.kind==='ghost'?`<button class="btn pri" data-act="gcreate" data-t="${esc(n.label)}">CREATE</button>`:
     `<button class="btn pri" data-act="edit" data-id="${n.id}">OPEN</button>`);
   c.classList.add('on')}
@@ -406,7 +513,7 @@ function initGraph(){const cv=$('#gc');if(!cv)return;G.cv=cv;G.ctx=cv.getContext
   cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e),k=Math.min(3,Math.max(.25,G.tf.k*(e.deltaY<0?1.12:.89))),wx=(p.x-G.tf.x)/G.tf.k,wy=(p.y-G.tf.y)/G.tf.k;G.tf={k,x:p.x-wx*k,y:p.y-wy*k};redraw()},{passive:false})}
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id,d=a.dataset;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a||Date.now()<noClick)return;const id=a.dataset.id,d=a.dataset;
   const A={
    tab:()=>setView(d.v),
    toggle:()=>toggle(id),
@@ -419,27 +526,34 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
    clearchecked:()=>{S.items=S.items.filter(i=>!(i.type==='grocery'&&i.done));commit()},
    settings:()=>openSettings(),
    gf:()=>{G.filters[d.k]=!G.filters[d.k];render()},
-   gtag:()=>{tagF=d.t;view='notes';render()},
+   gtag:()=>openTagSheet(d.t),
+   golink:()=>{const ex=IDX.by.get(d.t.toLowerCase());if(ex)openEditor(ex.id);else openEditor(null,'note',{title:d.t})},
+   tagchip:()=>{if(sheetOpen&&mode==='edit'){flushEditor();ED=null;openTagSheet(d.t)}else{tagF=d.t;render()}},
+   rmchip:()=>{if(!ED)return;const k=d.k==='l'?'links':'tags';ED.it[k]=ED.it[k].filter(x=>x!==d.t);renderChips();chipSug()},
+   addlink:()=>openChipIn('link'),addtag:()=>openChipIn('tag'),chippick:()=>addChip(d.t),
+   bullet:()=>toggleBullet(),noop:()=>{},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
    gcreate:()=>openEditor(null,'note',{title:d.t}),
-   ty:()=>{if(!ED)return;ED.it.type=d.t;$('#sheet').dataset.type=d.t;document.querySelectorAll('.seg [data-act=ty]').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));if(d.t==='grocery'&&$('#e-cat').value==='Other')$('#e-cat').value=guessCat($('#e-title').value)},
+   ty:()=>{if(!ED)return;ED.it.type=d.t;if(d.t==='grocery'&&!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');renderChips();$('#sheet').dataset.type=d.t;syncEd();document.querySelectorAll('.seg [data-act=ty]').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));if(d.t==='grocery'&&$('#e-cat').value==='Other')$('#e-cat').value=guessCat($('#e-title').value)},
    edone:()=>{if(!ED)return;ED.it.done=!ED.it.done;ED.it.doneAt=ED.it.done?Date.now():0;$('#e-done').classList.toggle('on',ED.it.done)},
    due:()=>{const n=+d.d;if(n<0){$('#e-due').value='';return}const t=new Date();t.setDate(t.getDate()+n);$('#e-due').value=ymd(t)},
    ins:()=>{const ta=$('#e-body');ta.focus();insertAtCaret(d.s)},
    pick:()=>{const ta=$('#e-body'),before=ta.value.slice(0,ta.selectionStart),i=before.lastIndexOf('[[');insertAtCaret('[['+d.t+']] ',i)},
    del:()=>{if(!ED)return;if(ED.isNew){ED=null;closeSheet();return}if(confirm('Delete this item?')){const id=ED.it.id;ED=null;S.items=S.items.filter(i=>i.id!==id);closeSheet()}},
    theme:()=>{S.settings.theme=d.t;save();applyTheme();openSettings()},
-   export:()=>doExport(),share:()=>doShare(),
+   export:()=>doExport(),
    import:()=>$('#imp').click(),
    erase:()=>{if(confirm('Erase ALL data on this device? Export a backup first.')&&confirm('Really erase everything?')){S.items=[];S.settings.lastBackup=null;G.nodes=[];closeSheet()}}};
   if(A[a.dataset.act]){e.preventDefault();A[a.dataset.act]()}});
 document.addEventListener('submit',e=>{if(e.target.id==='qa'){e.preventDefault();const f=e.target,v=f.t.value;if(v.trim()){addItems(f.dataset.type,v)}}});
 document.addEventListener('input',e=>{
   if(e.target.id==='sq'){q=e.target.value;$('#list').innerHTML=notesList()}
-  if(e.target.id==='e-body')updateSug()});
+  if(e.target.id==='e-body'){syncEd();updateSug()}
+  if(e.target.id==='chipin')chipSug();});
 document.addEventListener('keyup',e=>{if(e.target.id==='e-body')updateSug()});
 document.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(String(r.result));r.readAsText(f);e.target.value=''}});
 
 /* ---------- boot ---------- */
+addEventListener('resize',syncEd);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncEd);
 load();reindex();applyTheme();render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
