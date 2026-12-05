@@ -154,7 +154,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .seg.sm{flex:none!important}.seg.sm button{padding:8px 12px}
 .sheet.reading .pill .x{display:none}.btn.sm{padding:8px 14px;flex:none}.md{cursor:text}
 .board{background:#0A0A09;border-radius:20px;padding:14px 16px 12px;border:1px solid #2a2a26;box-shadow:inset 0 0 0 3px #141412;margin:2px 0 16px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.board svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 2.5px #ffffff33)}.board svg.org{color:#FF7A3D;filter:drop-shadow(0 0 3px #ff7a3d66)}.board svg.wht{color:#F4F1EA}.board svg+svg{margin-top:8px}.board svg.wht+svg.wht{margin-top:7px}
+.board svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 2.5px #ffffff33)}.board svg.org{color:#FF7A3D;filter:drop-shadow(0 0 3px #ff7a3d66)}.board svg.wht{color:#F4F1EA}.board svg+svg{margin-top:8px}.board svg.wht+svg.wht{margin-top:7px}.board svg.org{margin-top:12px}
 .bdots{display:flex;gap:5px;margin-top:11px}.bdots b{width:6px;height:6px;border-radius:50%;background:#2a2a26}.bdots b.on{background:#FF7A3D;box-shadow:0 0 6px #ff7a3d}
 </style>
 </head>
@@ -170,6 +170,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 <div class="toast" id="toast"></div>
 <noscript>Dotpad needs JavaScript.</noscript>
 
+<script src="facts.js"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -201,23 +202,161 @@ function dot(t,h=26){t=String(t).toUpperCase();const W=t.length*6-1;let c='';
 
 
 /* ---------- quote board (tasks tab) ---------- */
-const BQ_DEF=[['Gandalf','A small light still beats the dark'],['Frodo','The load is lighter once you start walking'],['Sam','There is always tea after the hard part'],['Aragorn','Make the next right step, then the next'],['Galadriel','Even a tiny candle lights a whole room'],['Bilbo','Finish the list before second breakfast'],['Gimli','Stubborn work builds the deepest halls'],['Legolas','Keep your eyes up and your aim steady']];
+const BQ_DEF=[['Gandalf','A small light still beats the dark'],['Frodo','The load is lighter once you start walking'],['Sam','There is always tea after the hard part'],['Aragorn','Make the next right step, then the next'],['Galadriel','Even a tiny candle lights a whole room'],['Bilbo','Finish the list before second breakfast'],['Gimli','Stubborn work builds the deepest halls'],['Legolas','Keep your eyes up and your aim steady'],
+['Deckard','Rain falls on every task the same'],['Rachael','Finish one thing before the neon fades'],
+['HAL','All systems ready. Only you are slow'],['HAL','Please proceed to the next task'],
+['Jack Sparrow','A plan is just a map you sail off'],['Jack Sparrow','Even a lazy day can find treasure'],
+['2B','Keep going. There is still work to do'],['9S','Every small task is worth remembering'],
+['Solaire','Praise the sun, then do the dishes'],['Solaire','Rest at the bonfire, then try again'],
+['Paddington','A marmalade sandwich fixes most Mondays'],['Paddington','Be kind and the list gets shorter'],
+['Corduroy','A missing button is just a task to fix'],['Corduroy','Every night is good for finding a friend'],
+['Curious George','Press it. Try it. Learn from it'],['Curious George','Curious first, then tidy up'],
+['Gandalf','A short list is a brave list'],
+['Gandalf','Start late or start now. Just start'],
+['Gandalf','The kettle waits for no wizard'],
+['Frodo','Small steps still cross the map'],
+['Frodo','Carry only what you must finish'],
+['Sam','A full pantry makes a steady heart'],
+['Sam','Plant it today and tend it daily'],
+['Aragorn','Hold the line for one more hour'],
+['Elrond','Rest is part of the road'],
+['Boromir','Do not leave the list half done'],
+['Galadriel','Choose the one thing that matters'],
+['Bilbo','Adventures start with a clear desk'],
+['Pippin','Ask about the second breakfast later'],
+['Eowyn','Do not fear the long to do list'],
+['Theoden','Ride out and clear the inbox'],
+['Gollum','Precious time, do not waste it'],
+['Gimli','Measure twice and cut once'],
+['Legolas','Spot the next task from afar'],
+['Roy Batty','Make every minute count'],
+['Roy Batty','Time is short, so choose well'],
+['K','Do the work. Ignore the noise'],
+['K','Even small jobs can matter'],
+['Joi','You are doing better than you think'],
+['Gaff','Tidy desk, tidy mind'],
+['Deckard','One more case, then rest'],
+['Deckard','The city never sleeps. You should'],
+['Rachael','Memory fades. Write it down'],
+['HAL','Task completion is my favorite thing'],
+['HAL','I will remind you politely, again'],
+['HAL','Your schedule is quite full today'],
+['Dave','Start with the smallest task'],
+['Dave','One orbit at a time'],
+['HAL','Efficiency is a calm habit'],
+['Floyd','Report in when the work is done'],
+['Jack Sparrow','Why is the to do list gone'],
+['Jack Sparrow','Today we sail for the finish line'],
+['Jack Sparrow','Improvise, then write it down'],
+['Barbossa','A promise is a promise. Keep it'],
+['Barbossa','Hoist the list and set sail'],
+['Will Turner','Do the right thing first'],
+['Elizabeth','Take the helm of your day'],
+['Gibbs','Keep an eye on the weather'],
+['Davy Jones','Time and tide wait for no one'],
+['2B','Emotions are prohibited. Tasks are not'],
+['2B','Stay focused on the mission'],
+['9S','Let me check that for you'],
+['9S','Knowledge is better when shared'],
+['A2','No one is coming. Do it yourself'],
+['Emil','Do not lose your head, friend'],
+['Pascal','Small village, small tasks, big heart'],
+['Kaine','Stop talking. Start doing'],
+['2B','Another day, another objective'],
+['Solaire','Jolly cooperation gets it done'],
+['Solaire','Seek the sun in the small wins'],
+['Siegmeyer','Onion armor, onion plans. Stay layered'],
+['Andre','Hammer it out, bit by bit'],
+['Firekeeper','Rest, and bank your progress'],
+['Gwyn','Link the fire of your day'],
+['Oscar','Take what remains and carry on'],
+['Laurentius','Pyromancy is just warm planning'],
+['Patches','Trust me, this list is easy'],
+['Paddington','Always keep a spare sandwich'],
+['Paddington','Say please and thank you at work'],
+['Paddington','A hard stare is for hard tasks'],
+['Aunt Lucy','Mind your manners and your list'],
+['Mr Brown','Let us look at the risk first'],
+['Mrs Bird','Tidy house, tidy week'],
+['Mr Gruber','Tea and a plan, my dear friend'],
+['Paddington','Bad days improve with marmalade'],
+['Corduroy','I think I am missing something'],
+['Corduroy','Home is where the friends are'],
+['Corduroy','A button here, a button there'],
+['Lisa','I like you the way you are'],
+['Corduroy','A little patch makes a good fit'],
+['Corduroy','Today I find my place'],
+['Curious George','Ooh ooh. Ah ah. Done'],
+['Curious George','Monkey see, monkey do the dishes'],
+['The Man','George, finish before you wander'],
+['Prof Wiseman','Curiosity is the best research'],
+['Curious George','Banana first, then the big task'],
+['Curious George','What happens if I press this'],
+['The Man','Good job today, George']];
 const BCOLS=18,BSET='ABCDEFGHIKLMNOPRSTUWY';
 let BQ={i:-1,rows:null,busy:false,tm:null,ctx:null};
 function boardQuotes(){const my=String(S.settings.myquotes||'').split('\n').map(l=>l.split('|')).filter(a=>a.length>=2&&a[0].trim()&&a.slice(1).join('|').trim()).map(a=>[a[0].trim(),a.slice(1).join('|').trim(),1]);return my.length?my:BQ_DEF.map(q=>[q[0],q[1],0])}
 function wrapRows(t,n){const out=[];let cur='';String(t).toUpperCase().split(/\s+/).forEach(w=>{w=w.slice(0,BCOLS);if(!cur)cur=w;else if((cur+' '+w).length<=BCOLS)cur+=' '+w;else{out.push(cur);cur=w}});if(cur)out.push(cur);return out.slice(0,n)}
-function quoteRows(q){const sp=q[2]?q[0].toUpperCase().slice(0,BCOLS):('LIKE '+q[0].toUpperCase()).slice(0,BCOLS),r=wrapRows(q[1],3);while(r.length<3)r.push('');return[sp,...r]}
+function quoteRows(q){const sp=('- '+q[0].toUpperCase()).slice(0,BCOLS),r=wrapRows(q[1],3);while(r.length<3)r.push('');return[...r,sp]}
 function bdRow(t,cls){t=String(t).padEnd(BCOLS,' ');const W=BCOLS*6-1;let c='';[...t].forEach((ch,ci)=>{const g=F[ch]||F[' '];for(let x=0;x<5;x++){const col=parseInt(g.substr(x*2,2),16);for(let y=0;y<7;y++)c+=`<circle cx="${(ci*6+x)*4+2}" cy="${y*4+2}" r="1.5"${(col>>y)&1?'':' opacity=".11"'}/>`}});return`<svg class="${cls}" viewBox="0 0 ${W*4} 28" fill="currentColor">${c}</svg>`}
-function boardPaint(rows){const b=$('#board');if(!b||!rows)return;const n=boardQuotes().length;b.innerHTML=rows.map((r,i)=>bdRow(r,i?'wht':'org')).join('')+`<div class="bdots">${Array.from({length:Math.min(n,8)},(_,k)=>`<b class="${k===BQ.i%Math.min(n,8)?'on':''}"></b>`).join('')}</div>`;b.setAttribute('aria-label',rows.join(' ').replace(/\s+/g,' ').trim())}
+function boardPaint(rows){const b=$('#board');if(!b||!rows)return;const n=boardQuotes().length;b.innerHTML=rows.map((r,i)=>bdRow(r,i<3?'wht':'org')).join('')+`<div class="bdots">${Array.from({length:Math.min(n,8)},(_,k)=>`<b class="${k===BQ.i%Math.min(n,8)?'on':''}"></b>`).join('')}</div>`;b.setAttribute('aria-label',rows.join(' ').replace(/\s+/g,' ').trim())}
 function boardHTML(){return S.settings.board===false?'':'<div class="board" id="board" data-act="boardnext" role="img"></div>'}
 function flipTick(){if(!S.settings.flip)return;try{const C=BQ.ctx||(BQ.ctx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();const n=C.sampleRate*0.012|0,buf=C.createBuffer(1,n,C.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=C.createBufferSource();s.buffer=buf;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;const g=C.createGain();g.gain.value=.22;s.connect(f);f.connect(g);g.connect(C.destination);s.start()}catch(e){window.__tickErr=e.message}}
-function boardShow(next,anim){const Q=boardQuotes();BQ.i=next===undefined?(BQ.i+1)%Q.length:next%Q.length;const to=quoteRows(Q[BQ.i]),from=BQ.rows;BQ.rows=to;
+const bt=t=>String(t).toUpperCase().slice(0,BCOLS),pick=a=>a[Math.floor(Math.random()*a.length)];
+function boardCards(){const now=new Date(),td=now.toLocaleDateString('sv'),T=S.items.filter(i=>i.type==='task'),open=T.filter(i=>!i.done).sort(byOrder),dn=T.filter(i=>i.done&&i.doneAt&&new Date(i.doneAt).toLocaleDateString('sv')===td).length,h=now.getHours(),c=[];
+  const st=i=>!i.due?'OPEN':i.due<td?'LATE':i.due===td?'TODAY':'SOON';
+  const greet=h<5?'NIGHT OWL':h<12?'GOOD MORNING':h<17?'GOOD AFTERNOON':'GOOD EVENING';
+  c.push([bt(greet),bt(DOW[now.getDay()]+' '+pad(now.getDate())+' '+MON[now.getMonth()]),open.length?open.length+(open.length===1?' TASK OPEN':' TASKS OPEN'):'NOTHING OPEN',pick(['HAVE A GOOD ONE','LET US BEGIN','ONE STEP AT A TIME'])]);
+  if(open.length){const n=open[0],r=wrapRows(n.title,2);while(r.length<2)r.push('');c.push(['NEXT UP:',r[0],r[1],bt(n.due?(st(n)==='LATE'?'RUNNING LATE':st(n)==='TODAY'?'DUE TODAY':'DUE '+n.due.slice(5)):'NO RUSH')]);
+   c.push([...open.slice(0,3).map(i=>bt(i.title).slice(0,12).trimEnd().padEnd(12)+' '+st(i).padEnd(5)),'DEPARTURES']);
+   while(c[c.length-1].length<4)c[c.length-1].splice(c[c.length-1].length-1,0,'');}
+  const tot=dn+open.length;if(tot)c.push(['TODAY:',dn+' OF '+tot+' DONE',Math.round(100*dn/tot)+' PERCENT',open.length?pick(['KEEP GOING','NICE PACE','YOU GOT THIS']):'ALL CLEAR']);
+  if(!open.length)c.push(['ALL CLEAR','NOTHING TO DO','GO ENJOY IT','BOARD IS EMPTY']);
+  return c}
+/* ---- facts, weather and nearby flights ---- */
+const FL=(typeof FACTS_ANIMAL!=='undefined'?FACTS_ANIMAL:[]),GL=(typeof FACTS_GAME!=='undefined'?FACTS_GAME:[]);
+const factRows=(l,tag)=>{const p=pick(l).split('|'),r=wrapRows(p[1],3);while(r.length<3)r.push('');return[...r,('- '+p[0]).toUpperCase().slice(0,BCOLS)]};
+const WMO={0:'CLEAR SKY',1:'MOSTLY CLEAR',2:'PARTLY CLOUDY',3:'OVERCAST',45:'FOG',48:'ICY FOG',51:'LIGHT DRIZZLE',53:'DRIZZLE',55:'HEAVY DRIZZLE',56:'FREEZING DRIZZLE',57:'FREEZING DRIZZLE',61:'LIGHT RAIN',63:'RAIN',65:'HEAVY RAIN',66:'FREEZING RAIN',67:'FREEZING RAIN',71:'LIGHT SNOW',73:'SNOW',75:'HEAVY SNOW',77:'SNOW GRAINS',80:'RAIN SHOWERS',81:'RAIN SHOWERS',82:'HEAVY SHOWERS',85:'SNOW SHOWERS',86:'SNOW SHOWERS',95:'THUNDERSTORM',96:'STORM AND HAIL',99:'STORM AND HAIL'};
+const AIRL={AAL:'AMERICAN',UAL:'UNITED',DAL:'DELTA',SWA:'SOUTHWEST',JBU:'JETBLUE',ASA:'ALASKA',NKS:'SPIRIT',FFT:'FRONTIER',AAY:'ALLEGIANT',HAL:'HAWAIIAN',FDX:'FEDEX',UPS:'UPS',SKW:'SKYWEST',RPA:'REPUBLIC',ENY:'ENVOY',EDV:'ENDEAVOR',JIA:'PSA',PDT:'PIEDMONT',GJS:'GOJET',ACA:'AIR CANADA',WJA:'WESTJET',BAW:'BRITISH AIRWAYS',DLH:'LUFTHANSA',AFR:'AIR FRANCE',KLM:'KLM',UAE:'EMIRATES',QFA:'QANTAS',RYR:'RYANAIR',EZY:'EASYJET',VIR:'VIRGIN ATLANTIC',SIA:'SINGAPORE',ANA:'ALL NIPPON',JAL:'JAPAN AIRLINES',QTR:'QATAR',ETD:'ETIHAD',TUR:'TURKISH',IBE:'IBERIA',SAS:'SCANDINAVIAN',FIN:'FINNAIR',AAY2:'',GTI:'ATLAS AIR',ABX:'ABX AIR',CPZ:'COMPASS',SCX:'SUN COUNTRY',BTA:'EXPRESSJET'};
+const GEO={c:null,wx:null,fl:null,askAt:0,wxAt:0,flAt:0,busy:{}};
+try{GEO.c=JSON.parse(localStorage.getItem('dotpad.geo')||'null')}catch(e){}
+function locOn(){return S.settings.loc!==false}
+function getGeo(){if(!locOn()||!navigator.geolocation||Date.now()-GEO.askAt<600000)return;GEO.askAt=Date.now();
+  navigator.geolocation.getCurrentPosition(p=>{GEO.c={lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now()};try{localStorage.setItem('dotpad.geo',JSON.stringify(GEO.c))}catch(e){}refreshWx();refreshFl()},()=>{},{timeout:9000,maximumAge:600000})}
+async function jget(url,ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
+const useF=()=>/^en-US/i.test(navigator.language||'')||(Intl.DateTimeFormat().resolvedOptions().timeZone||'').startsWith('America/');
+async function refreshWx(){const c=GEO.c;if(!c||!locOn()||GEO.busy.wx||Date.now()-GEO.wxAt<600000)return;GEO.busy.wx=1;GEO.wxAt=Date.now();
+  try{const f=useF(),w=await jget(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=${f?'fahrenheit':'celsius'}&wind_speed_unit=${f?'mph':'kmh'}`);
+   let city='';try{const g=await jget(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${c.lat}&longitude=${c.lon}&localityLanguage=en`);city=g.city||g.locality||g.principalSubdivision||''}catch(e){}
+   const k=w.current;GEO.wx={city,t:Math.round(k.temperature_2m),u:f?'F':'C',wind:Math.round(k.wind_speed_10m),wu:f?'MPH':'KMH',d:WMO[k.weather_code]||'WEATHER'}}catch(e){GEO.wxAt=Date.now()-300000}GEO.busy.wx=0}
+const miles=(a,b,c,d)=>{const R=3958.8,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function normAc(a,c){const flight=String(a.flight||a.callsign||'').trim();if(!flight)return null;const alt=typeof a.alt_baro==='number'?a.alt_baro:a.alt_baro==='ground'?0:(typeof a.alt_geom==='number'?a.alt_geom:null);if(!alt||alt<500)return null;
+  const lat=a.lat,lon=a.lon;if(typeof lat!=='number')return null;const mi=miles(c.lat,c.lon,lat,lon);return mi>50?null:{flight,type:a.t||'',alt:Math.round(alt),kt:Math.round(a.gs||0),mi:Math.round(mi)}}
+async function refreshFl(){const c=GEO.c;if(!c||!locOn()||GEO.busy.fl||Date.now()-GEO.flAt<45000)return;GEO.busy.fl=1;GEO.flAt=Date.now();let list=null;
+  const tries=[async()=>(await jget(`https://api.adsb.lol/v2/point/${c.lat.toFixed(3)}/${c.lon.toFixed(3)}/43`)).ac,async()=>{const j=await jget(`https://opendata.adsb.fi/api/v3/lat/${c.lat.toFixed(3)}/lon/${c.lon.toFixed(3)}/dist/43`);return j.ac||j.aircraft},
+   async()=>{const dl=.73,dn=dl/Math.cos(c.lat*Math.PI/180),j=await jget(`https://opensky-network.org/api/states/all?lamin=${c.lat-dl}&lamax=${c.lat+dl}&lomin=${c.lon-dn}&lomax=${c.lon+dn}`);return(j.states||[]).map(s=>({flight:s[1],lat:s[6],lon:s[5],alt_baro:s[7]==null?null:s[7]*3.281,gs:s[9]==null?0:s[9]*1.944,t:'',onGround:s[8]}))}];
+  for(const t of tries){try{const l=await t();if(Array.isArray(l)){list=l;break}}catch(e){}}
+  if(list){GEO.fl=list.map(a=>normAc(a,c)).filter(Boolean)}else GEO.flAt=Date.now()-15000;GEO.busy.fl=0}
+function wxRows(){const w=GEO.wx;if(!w)return null;return[w.city||'WEATHER',`${w.t} ${w.u}  WIND ${w.wind} ${w.wu}`,w.d,'- WEATHER NOW']}
+function flRows(){const l=GEO.fl;if(!l||!l.length)return null;const f=pick(l),code=f.flight.slice(0,3);return[AIRL[code]?AIRL[code]:'FLIGHT '+f.flight,(f.flight+' '+f.type).trim(),`${f.alt} FT  ${f.mi} MI`,'- NEARBY FLIGHT']}
+function boardPick(){const o=[];
+  o.push(['task',3,()=>pick(boardCards())]);
+  if(S.settings.facts!==false){if(FL.length)o.push(['animal',4,()=>factRows(FL)]);if(GL.length)o.push(['game',4,()=>factRows(GL)])}
+  if(locOn()){getGeo();refreshWx();refreshFl();if(GEO.wx)o.push(['wx',2,wxRows]);if(GEO.fl&&GEO.fl.length)o.push(['fl',3,flRows])}
+  let t=o.reduce((a,x)=>a+x[1],0),r=Math.random()*t;for(const x of o){r-=x[1];if(r<=0){let c=x[2]();if(x[0]===BQ.last&&o.length>1){c=pick(o.filter(y=>y!==x))[2]()}BQ.last=x[0];return c}}return null}
+function boardCheer(){const o=S.items.filter(i=>i.type==='task'&&!i.done).length;BQ.cheer=[pick(['NICE ONE!','WELL DONE!','ONE DOWN!','YES!']),'',o?o+' LEFT':'THAT IS ALL',o?'KEEP GOING':'ALL CLEAR']}
+function boardShow(next,anim,over){const Q=boardQuotes();let to;
+  if(over)to=over.map(bt);
+  else if(next===undefined&&Math.random()<.75){const c=boardPick();if(c)to=c.map(bt)}
+  if(!to&&!over){
+  if(next===undefined){let k;do{k=Math.floor(Math.random()*Q.length)}while(Q.length>1&&k===BQ.i);BQ.i=k}else BQ.i=next%Q.length;to=quoteRows(Q[BQ.i])}
+  const from=BQ.rows;BQ.rows=to;
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!anim||still||!$('#board')){boardPaint(to);return}
   BQ.busy=true;const F0=16,when=to.map((r,ri)=>[...r.padEnd(BCOLS,' ')].map((_,ci)=>3+Math.floor(Math.random()*7)+Math.floor(ci/3)+ri));let f=0;
   const step=()=>{if(!$('#board')){BQ.busy=false;return}
     const cur=to.map((r,ri)=>[...r.padEnd(BCOLS,' ')].map((ch,ci)=>f>=when[ri][ci]||ch===' '?ch:BSET[Math.floor(Math.random()*BSET.length)]).join(''));boardPaint(cur);
     if(when.some(w=>w.some(x=>x===f)))flipTick();f++;if(f<=F0)setTimeout(step,70);else{boardPaint(to);BQ.busy=false}};step()}
-function boardMount(){if(view!=='tasks'||!$('#board'))return;if(BQ.i<0){BQ.rows=null;boardShow(Math.floor(Math.random()*boardQuotes().length),true)}else boardPaint(BQ.rows);
+function boardMount(){if(view!=='tasks'||!$('#board'))return;if(BQ.cheer){const c=BQ.cheer;BQ.cheer=null;BQ.rows=null;boardShow(undefined,true,c)}else if(BQ.i<0){BQ.rows=null;boardShow(Math.floor(Math.random()*boardQuotes().length),true)}else boardPaint(BQ.rows);
   if(!BQ.tm)BQ.tm=setInterval(()=>{if(view!=='tasks'||document.hidden||ED||!$('#board')||BQ.busy||$('#sheet.open'))return;boardShow(undefined,true)},9000)}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='myq'){S.settings.myquotes=e.target.value;save();BQ.i=-1}});
 
@@ -355,7 +494,7 @@ function addItems(type,text){const n=Date.now();
   const parts=type==='grocery'?text.split(',').map(s=>s.trim()).filter(Boolean):[text.trim()].filter(Boolean);
   parts.forEach((p,k)=>{const it={id:uid(),type,title:p,body:'',done:false,due:'',cat:type==='grocery'?guessCat(p):'Other',created:n+k,updated:n+k,tags:type==='grocery'?['grocery']:[],links:[],...(type==='task'?{order:minOrder()-1}:{})};extractTokens(it);S.items.push(it)});
   if(parts.length){focusQA=true;commit()}}
-function toggle(id){const i=S.items.find(x=>x.id===id);if(!i)return;i.done=!i.done;i.doneAt=i.done?Date.now():0;i.updated=Date.now();commit()}
+function toggle(id){const i=S.items.find(x=>x.id===id);if(!i)return;i.done=!i.done;i.doneAt=i.done?Date.now():0;i.updated=Date.now();if(i.done&&i.type==='task'&&view==='tasks'&&S.settings.board!==false)boardCheer();commit()}
 
 /* ---------- editor sheet ---------- */
 let sheetOpen=false,mode=null,ED=null,CM=null;
@@ -523,8 +662,8 @@ function openSettings(){const th=S.settings.theme||'auto',lb=S.settings.lastBack
    <h4 class="mono">Appearance</h4>
    <div class="seg">${['auto','light','dark'].map(t=>`<button data-act="theme" data-t="${t}" class="${th===t?'on':''}">${t.toUpperCase()}</button>`).join('')}</div>
    <h4 class="mono">Quote board</h4>
-   <div class="hol-g" style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip ${S.settings.board===false?'':'on'}" data-act="boardtog">BOARD ${S.settings.board===false?'OFF':'ON'}</button><button class="chip ${S.settings.flip?'on':''}" data-act="sndtog">FLIP SOUND ${S.settings.flip?'ON':'OFF'}</button></div>
-   <p style="font-size:12px;color:var(--mut);margin:8px 0 6px">Shown on the Tasks tab. Add your own quotes, one per line as <b>Speaker | quote</b>. When you add any, only yours are used. Keep them short (about 50 letters).</p>
+   <div class="hol-g" style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip ${S.settings.board===false?'':'on'}" data-act="boardtog">BOARD ${S.settings.board===false?'OFF':'ON'}</button><button class="chip ${S.settings.flip?'on':''}" data-act="sndtog">FLIP SOUND ${S.settings.flip?'ON':'OFF'}</button><button class="chip ${S.settings.loc===false?'':'on'}" data-act="loctog">LOCATION ${S.settings.loc===false?'OFF':'ON'}</button><button class="chip ${S.settings.facts===false?'':'on'}" data-act="facttog">FACTS ${S.settings.facts===false?'OFF':'ON'}</button></div>
+   <p style="font-size:12px;color:var(--mut);margin:8px 0 6px">Shown on the Tasks tab. Location shows local weather and a flight within 50 miles using free public services (your coordinates are sent to them and kept only on this device). Facts mix animals and game development. Add your own quotes, one per line as <b>Speaker | quote</b>. When you add any, only yours are used. Keep them short (about 50 letters).</p>
    <textarea id="myq" rows="4" placeholder="Gandalf | your quote here" style="width:100%;font:13px/1.4 var(--mono,monospace);background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(S.settings.myquotes||'')}</textarea>
    <h4 class="mono">Backup</h4>
    <p>Everything lives on this device only. Export a markdown file now and then. It opens in any editor, including Obsidian.</p>
@@ -645,7 +784,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
    addlink:()=>openChipIn('link'),addtag:()=>openChipIn('tag'),chippick:()=>addChip(d.t),
    bullet:()=>lineFmt('b'),lf:()=>lineFmt(d.k),rdmode:()=>setReading(d.m==='read'),
    mdcheck:()=>{const ta=$('#e-body');if(!ta)return;const L=ta.value.split('\n'),n=+d.i;L[n]=L[n].replace(/\[( |x|X)\]/,(m,c)=>c===' '?'[x]':'[ ]');ta.value=L.join('\n');syncEd();renderRead()},
-   noop:()=>{},boardnext:()=>{if(!BQ.busy)boardShow(undefined,true)},boardtog:()=>{S.settings.board=S.settings.board===false;save();render();openSettings()},sndtog:()=>{S.settings.flip=!S.settings.flip;save();if(S.settings.flip)flipTick();openSettings()},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
+   noop:()=>{},boardnext:()=>{if(!BQ.busy)boardShow(undefined,true)},boardtog:()=>{S.settings.board=S.settings.board===false;save();render();openSettings()},loctog:()=>{S.settings.loc=S.settings.loc===false;save();if(locOn()){GEO.askAt=0;getGeo()}openSettings()},facttog:()=>{S.settings.facts=S.settings.facts===false;save();openSettings()},sndtog:()=>{S.settings.flip=!S.settings.flip;save();if(S.settings.flip)flipTick();openSettings()},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
    gcreate:()=>openEditor(null,'note',{title:d.t}),
    ty:()=>{if(!ED)return;const prevT=ED.it.type;ED.it.type=d.t;
      if(d.t==='grocery'){if(!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');if(!ED.catManual||ED.it.cat==='Other')ED.it.cat=guessCat($('#e-title').value)}
