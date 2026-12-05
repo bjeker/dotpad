@@ -153,6 +153,9 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .md-t{min-width:0;word-break:break-word}
 .seg.sm{flex:none!important}.seg.sm button{padding:8px 12px}
 .sheet.reading .pill .x{display:none}.btn.sm{padding:8px 14px;flex:none}.md{cursor:text}
+.board{background:#0A0A09;border-radius:20px;padding:14px 16px 12px;border:1px solid #2a2a26;box-shadow:inset 0 0 0 3px #141412;margin:2px 0 16px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.board svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 2.5px #ffffff33)}.board svg.org{color:#FF7A3D;filter:drop-shadow(0 0 3px #ff7a3d66)}.board svg.wht{color:#F4F1EA}.board svg+svg{margin-top:8px}.board svg.wht+svg.wht{margin-top:7px}
+.bdots{display:flex;gap:5px;margin-top:11px}.bdots b{width:6px;height:6px;border-radius:50%;background:#2a2a26}.bdots b.on{background:#FF7A3D;box-shadow:0 0 6px #ff7a3d}
 </style>
 </head>
 <body>
@@ -191,9 +194,32 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 const F={'0':'3E5149453E','1':'00427F4000','2':'4261514946','3':'2141454B31','4':'1814127F10','5':'2745454539','6':'3C4A494930','7':'0171090503','8':'3649494936','9':'064949291E',
 A:'7E1111117E',B:'7F49494936',C:'3E41414122',D:'7F4141413E',E:'7F49494941',F:'7F09090901',G:'3E4149497A',H:'7F0808087F',I:'00417F4100',J:'2040413F01',K:'7F08142241',L:'7F40404040',M:'7F020C027F',N:'7F0408107F',O:'3E4141413E',P:'7F09090906',Q:'3E4151215E',R:'7F09192946',S:'4649494931',T:'01017F0101',U:'3F4040403F',V:'1F2040201F',W:'3F4038403F',X:'6314081463',Y:'0708700807',Z:'6151494543',
 ' ':'0000000000','.':'0060600000',':':'0036360000','-':'0808080808','/':'2010080402'};
+Object.assign(F,{',':'0050300000',"'":'0005030000','!':'00005F0000','?':'0201510906'});
 function dot(t,h=26){t=String(t).toUpperCase();const W=t.length*6-1;let c='';
   [...t].forEach((ch,ci)=>{const g=F[ch]||F[' '];for(let x=0;x<5;x++){const col=parseInt(g.substr(x*2,2),16);for(let y=0;y<7;y++){const on=(col>>y)&1;c+=`<circle cx="${(ci*6+x)*4+2}" cy="${y*4+2}" r="1.55"${on?'':' opacity=".13"'}/>`}}});
   return `<svg class="dm" viewBox="0 0 ${W*4} 28" style="height:${h}px;width:${(h*W/7).toFixed(1)}px" fill="currentColor" aria-hidden="true">${c}</svg>`}
+
+
+/* ---------- quote board (tasks tab) ---------- */
+const BQ_DEF=[['Gandalf','A small light still beats the dark'],['Frodo','The load is lighter once you start walking'],['Sam','There is always tea after the hard part'],['Aragorn','Make the next right step, then the next'],['Galadriel','Even a tiny candle lights a whole room'],['Bilbo','Finish the list before second breakfast'],['Gimli','Stubborn work builds the deepest halls'],['Legolas','Keep your eyes up and your aim steady']];
+const BCOLS=18,BSET='ABCDEFGHIKLMNOPRSTUWY';
+let BQ={i:-1,rows:null,busy:false,tm:null,ctx:null};
+function boardQuotes(){const my=String(S.settings.myquotes||'').split('\n').map(l=>l.split('|')).filter(a=>a.length>=2&&a[0].trim()&&a.slice(1).join('|').trim()).map(a=>[a[0].trim(),a.slice(1).join('|').trim(),1]);return my.length?my:BQ_DEF.map(q=>[q[0],q[1],0])}
+function wrapRows(t,n){const out=[];let cur='';String(t).toUpperCase().split(/\s+/).forEach(w=>{w=w.slice(0,BCOLS);if(!cur)cur=w;else if((cur+' '+w).length<=BCOLS)cur+=' '+w;else{out.push(cur);cur=w}});if(cur)out.push(cur);return out.slice(0,n)}
+function quoteRows(q){const sp=q[2]?q[0].toUpperCase().slice(0,BCOLS):('LIKE '+q[0].toUpperCase()).slice(0,BCOLS),r=wrapRows(q[1],3);while(r.length<3)r.push('');return[sp,...r]}
+function bdRow(t,cls){t=String(t).padEnd(BCOLS,' ');const W=BCOLS*6-1;let c='';[...t].forEach((ch,ci)=>{const g=F[ch]||F[' '];for(let x=0;x<5;x++){const col=parseInt(g.substr(x*2,2),16);for(let y=0;y<7;y++)c+=`<circle cx="${(ci*6+x)*4+2}" cy="${y*4+2}" r="1.5"${(col>>y)&1?'':' opacity=".11"'}/>`}});return`<svg class="${cls}" viewBox="0 0 ${W*4} 28" fill="currentColor">${c}</svg>`}
+function boardPaint(rows){const b=$('#board');if(!b||!rows)return;const n=boardQuotes().length;b.innerHTML=rows.map((r,i)=>bdRow(r,i?'wht':'org')).join('')+`<div class="bdots">${Array.from({length:Math.min(n,8)},(_,k)=>`<b class="${k===BQ.i%Math.min(n,8)?'on':''}"></b>`).join('')}</div>`;b.setAttribute('aria-label',rows.join(' ').replace(/\s+/g,' ').trim())}
+function boardHTML(){return S.settings.board===false?'':'<div class="board" id="board" data-act="boardnext" role="img"></div>'}
+function flipTick(){if(!S.settings.flip)return;try{const C=BQ.ctx||(BQ.ctx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();const n=C.sampleRate*0.012|0,buf=C.createBuffer(1,n,C.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=C.createBufferSource();s.buffer=buf;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;const g=C.createGain();g.gain.value=.22;s.connect(f);f.connect(g);g.connect(C.destination);s.start()}catch(e){window.__tickErr=e.message}}
+function boardShow(next,anim){const Q=boardQuotes();BQ.i=next===undefined?(BQ.i+1)%Q.length:next%Q.length;const to=quoteRows(Q[BQ.i]),from=BQ.rows;BQ.rows=to;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!anim||still||!$('#board')){boardPaint(to);return}
+  BQ.busy=true;const F0=16,when=to.map((r,ri)=>[...r.padEnd(BCOLS,' ')].map((_,ci)=>3+Math.floor(Math.random()*7)+Math.floor(ci/3)+ri));let f=0;
+  const step=()=>{if(!$('#board')){BQ.busy=false;return}
+    const cur=to.map((r,ri)=>[...r.padEnd(BCOLS,' ')].map((ch,ci)=>f>=when[ri][ci]||ch===' '?ch:BSET[Math.floor(Math.random()*BSET.length)]).join(''));boardPaint(cur);
+    if(when.some(w=>w.some(x=>x===f)))flipTick();f++;if(f<=F0)setTimeout(step,70);else{boardPaint(to);BQ.busy=false}};step()}
+function boardMount(){if(view!=='tasks'||!$('#board'))return;if(BQ.i<0){BQ.rows=null;boardShow(Math.floor(Math.random()*boardQuotes().length),true)}else boardPaint(BQ.rows);
+  if(!BQ.tm)BQ.tm=setInterval(()=>{if(view!=='tasks'||document.hidden||ED||!$('#board')||BQ.busy||$('#sheet.open'))return;boardShow(undefined,true)},9000)}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='myq'){S.settings.myquotes=e.target.value;save();BQ.i=-1}});
 
 /* ---------- icons ---------- */
 const IC={
@@ -290,7 +316,7 @@ function tasksView(){
   const all=S.items.filter(i=>i.type==='task'&&tagOk(i));
   const open=all.filter(i=>!i.done).sort(byOrder);
   const done=all.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  return``+tagChips('task')+
+  return boardHTML()+tagChips('task')+
    (open.length?'<div id="tlist">'+open.map(taskRow).join('')+'</div>':emptyState('CLEAR','Nothing open. Tap + to add a task.'))+
    (done.length?`<div class="sec"><button class="link" style="color:var(--mut)" data-act="donetoggle">${showDone?'HIDE':'SHOW'} DONE (${done.length})</button>${showDone?'<button class="link" data-act="cleardone">CLEAR</button>':''}</div>${showDone?done.map(taskRow).join(''):''}`:'')}
 function groRow(i){return`<div class="row sm ${i.done?'done':''}" data-act="edit" data-id="${i.id}"><button class="chk ${i.done?'on':''}" data-act="toggle" data-id="${i.id}" aria-label="Toggle"></button><div class="grow t">${fmt(i.title)}</div></div>`}
@@ -319,7 +345,7 @@ function render(){
   $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${view===k?'on':''}" data-act="tab" data-v="${k}" aria-label="${l}">${ic(k)}<span>${l}</span></button>`).join('');
   main.className=view==='graph'?'graph':'';$('.fab').style.display='';
   main.innerHTML=({tasks:tasksView,grocery:groceryView,notes:notesView,graph:graphView})[view]();
-  if(view==='graph')initGraph();else main.scrollTop=st;
+  if(view==='graph')initGraph();else main.scrollTop=st;boardMount();
   if(focusQA){focusQA=false;const i=$('#qa input');if(i)i.focus()}
 }
 function setView(v){if(v===view)return;view=v;tagF=null;q='';render()}
@@ -496,6 +522,10 @@ function openSettings(){const th=S.settings.theme||'auto',lb=S.settings.lastBack
    <div>${dot('SETTINGS',22)}</div>
    <h4 class="mono">Appearance</h4>
    <div class="seg">${['auto','light','dark'].map(t=>`<button data-act="theme" data-t="${t}" class="${th===t?'on':''}">${t.toUpperCase()}</button>`).join('')}</div>
+   <h4 class="mono">Quote board</h4>
+   <div class="hol-g" style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip ${S.settings.board===false?'':'on'}" data-act="boardtog">BOARD ${S.settings.board===false?'OFF':'ON'}</button><button class="chip ${S.settings.flip?'on':''}" data-act="sndtog">FLIP SOUND ${S.settings.flip?'ON':'OFF'}</button></div>
+   <p style="font-size:12px;color:var(--mut);margin:8px 0 6px">Shown on the Tasks tab. Add your own quotes, one per line as <b>Speaker | quote</b>. When you add any, only yours are used. Keep them short (about 50 letters).</p>
+   <textarea id="myq" rows="4" placeholder="Gandalf | your quote here" style="width:100%;font:13px/1.4 var(--mono,monospace);background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px">${esc(S.settings.myquotes||'')}</textarea>
    <h4 class="mono">Backup</h4>
    <p>Everything lives on this device only. Export a markdown file now and then. It opens in any editor, including Obsidian.</p>
    <p class="mono">${lb?'LAST BACKUP '+new Date(lb).toLocaleDateString():'NEVER BACKED UP'} / ${S.items.length} ITEMS / ${kb} KB</p>
@@ -615,7 +645,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
    addlink:()=>openChipIn('link'),addtag:()=>openChipIn('tag'),chippick:()=>addChip(d.t),
    bullet:()=>lineFmt('b'),lf:()=>lineFmt(d.k),rdmode:()=>setReading(d.m==='read'),
    mdcheck:()=>{const ta=$('#e-body');if(!ta)return;const L=ta.value.split('\n'),n=+d.i;L[n]=L[n].replace(/\[( |x|X)\]/,(m,c)=>c===' '?'[x]':'[ ]');ta.value=L.join('\n');syncEd();renderRead()},
-   noop:()=>{},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
+   noop:()=>{},boardnext:()=>{if(!BQ.busy)boardShow(undefined,true)},boardtog:()=>{S.settings.board=S.settings.board===false;save();render();openSettings()},sndtog:()=>{S.settings.flip=!S.settings.flip;save();if(S.settings.flip)flipTick();openSettings()},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
    gcreate:()=>openEditor(null,'note',{title:d.t}),
    ty:()=>{if(!ED)return;const prevT=ED.it.type;ED.it.type=d.t;
      if(d.t==='grocery'){if(!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');if(!ED.catManual||ED.it.cat==='Other')ED.it.cat=guessCat($('#e-title').value)}
