@@ -1,4 +1,4 @@
-const CACHE = 'dotpad-v5';
+const CACHE = 'dotpad-v9';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

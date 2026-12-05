@@ -151,9 +151,8 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .md-cb{cursor:pointer}.md-cb .chk{display:block;margin-top:3px}
 .md-cb.done .md-t{color:var(--mut);text-decoration:line-through}
 .md-t{min-width:0;word-break:break-word}
-.hol-g{display:flex;flex-wrap:wrap;gap:8px}.hol-g .chip{display:inline-flex;align-items:center;gap:7px}
-#garland{display:none;position:fixed;top:env(safe-area-inset-top);left:0;right:0;height:12px;pointer-events:none;z-index:10;background:radial-gradient(circle at 6px 6px,var(--g1) 2.6px,transparent 3.2px),radial-gradient(circle at 18px 6px,var(--g2) 2.6px,transparent 3.2px);background-size:24px 12px;background-repeat:repeat-x}
-body.hol #garland{display:block}body.hol header{padding-top:calc(env(safe-area-inset-top) + 24px)}
+.seg.sm{flex:none!important}.seg.sm button{padding:8px 12px}
+.sheet.reading .pill .x{display:none}.btn.sm{padding:8px 14px;flex:none}.md{cursor:text}
 </style>
 </head>
 <body>
@@ -166,7 +165,6 @@ body.hol #garland{display:block}body.hol header{padding-top:calc(env(safe-area-i
 <div class="scrim" id="scrim" data-act="close"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<div id="garland"></div>
 <noscript>Dotpad needs JavaScript.</noscript>
 
 <script>
@@ -223,6 +221,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   S.settings=S.settings||{theme:'auto',lastBackup:null};
   let dirty=false;S.items.forEach(i=>{if(extractTokens(i))dirty=true});
   if(!S.settings.v2){S.items.forEach(i=>{if(i.type==='grocery'&&!i.tags.includes('grocery'))i.tags.push('grocery')});S.settings.v2=1;dirty=true}
+  if(!S.settings.v3){S.items.forEach(i=>{if(i.type==='grocery')i.cat=guessCat(i.title,true)});S.settings.v3=1;dirty=true}
   if(dirty)save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('STORAGE FULL - EXPORT A BACKUP')}}
 function parse(it){const t=it.title+'\n'+(it.body||'');const tags=new Set((it.tags||[]).map(x=>String(x).toLowerCase()));for(const m of t.matchAll(TAG_RE))tags.add(m[2].toLowerCase());
@@ -245,62 +244,37 @@ function reindex(){fixOrder();const by=new Map(),back=new Map(),P=new Map();
   S.items.forEach(i=>{const p=parse(i);P.set(i.id,p);p.links.forEach(l=>{const t=by.get(l.toLowerCase());if(t&&t.id!==i.id){if(!back.has(t.id))back.set(t.id,[]);if(!back.get(t.id).includes(i))back.get(t.id).push(i)}})});
   IDX={by,back,P}}
 function commit(){save();reindex();render()}
-const THEMES={
- xmas:{name:'Christmas',icon:['...#...','..###..','.#####.','..###..','.#####.','...#...','...#...'],
-  light:{acc:'#C0392B',bg:'#F5F0E6',surf:'#FCFAF4',dot:'#D6D6C2',line:'#DAD3C2',g1:'#C0392B',g2:'#2E7D4F'},dark:{acc:'#E5533D',bg:'#0E1310',surf:'#161C18',dot:'#1B2620',line:'#28332B',g1:'#E5533D',g2:'#3FA566'}},
- halloween:{name:'Halloween',icon:['...#...','.#####.','#######','##.#.##','#######','#.###.#','.#####.'],
-  light:{acc:'#E0600F',bg:'#F4EEE5',surf:'#FCF8F2',dot:'#DDD3C6',line:'#DED3C4',g1:'#E0600F',g2:'#6B3FA0'},dark:{acc:'#FF7A1A',bg:'#100D14',surf:'#17131D',dot:'#211B2A',line:'#2D2638',g1:'#FF7A1A',g2:'#9B6BD6'}},
- thanksgiving:{name:'Thanksgiving',icon:['...#...','#..#..#','.#####.','#######','.#####.','..###..','...#...'],
-  light:{acc:'#B5601A',bg:'#F5EEE0',surf:'#FCF8EF',dot:'#DDD1BC',line:'#DDD0B8',g1:'#B5601A',g2:'#8C3B1E'},dark:{acc:'#E0883A',bg:'#14100B',surf:'#1B1610',dot:'#251E15',line:'#332A1E',g1:'#E0883A',g2:'#B5502A'}},
- valentine:{name:"Valentine's",icon:['.##.##.','#######','#######','.#####.','..###..','...#...','.......'],
-  light:{acc:'#D12D6A',bg:'#F7ECEA',surf:'#FDF8F6',dot:'#E4D2CF',line:'#E6D3D0',g1:'#D12D6A',g2:'#F08FAE'},dark:{acc:'#F0568C',bg:'#150D10',surf:'#1D1216',dot:'#291A20',line:'#37242C',g1:'#F0568C',g2:'#FF9DBB'}},
- stpatrick:{name:"St. Patrick's",icon:['.##.##.','#######','.#####.','#######','.##.##.','...#...','...#...'],
-  light:{acc:'#238B4E',bg:'#EEF3E7',surf:'#F9FBF5',dot:'#D2DCC6',line:'#D3DCC8',g1:'#238B4E',g2:'#C99A1B'},dark:{acc:'#3DBE74',bg:'#0C130E',surf:'#131B15',dot:'#1A261D',line:'#25362A',g1:'#3DBE74',g2:'#E0B63A'}},
- easter:{name:'Easter',icon:['..###..','.#####.','#######','#.#.#.#','#######','.#####.','..###..'],
-  light:{acc:'#8160C8',bg:'#F4F0F6',surf:'#FBF9FC',dot:'#DAD3E0',line:'#DCD4E2',g1:'#8160C8',g2:'#E8B02A'},dark:{acc:'#A78BEA',bg:'#110F18',surf:'#181521',dot:'#211D2E',line:'#2E2940',g1:'#A78BEA',g2:'#F2C14E'}},
- july4:{name:'July 4th',icon:['...#...','...#...','#######','.#####.','..###..','.##.##.','.#...#.'],
-  light:{acc:'#C8282E',bg:'#F3F1EC',surf:'#FBFAF7',dot:'#D9D6CE',line:'#DAD6CC',g1:'#C8282E',g2:'#2C58A6'},dark:{acc:'#EF4B52',bg:'#0D0F16',surf:'#141822',dot:'#1B2030',line:'#272D40',g1:'#EF4B52',g2:'#5C8DE0'}},
- newyear:{name:'New Year',icon:['#..#..#','.#.#.#.','..###..','###.###','..###..','.#.#.#.','#..#..#'],
-  light:{acc:'#B08D14',bg:'#F4F1E8',surf:'#FBF9F2',dot:'#DAD5C2',line:'#DBD5C0',g1:'#B08D14',g2:'#8E98A3'},dark:{acc:'#E6C24A',bg:'#0B0B0E',surf:'#131318',dot:'#1B1B22',line:'#282832',g1:'#E6C24A',g2:'#A9B3C0'}}};
-function easterOf(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),t=h+l-7*m+114;return new Date(y,Math.floor(t/31)-1,(t%31)+1)}
-function holidayFor(d){const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate(),D0=new Date(y,m-1,day);
-  const diff=(mm,dd)=>Math.round((D0-new Date(y,mm-1,dd))/864e5),near=(t,a,b)=>{if(!t)return false;const x=diff(t[0],t[1]);return x>=a&&x<=b};
-  const f=new Date(y,10,1).getDay(),tg=1+((4-f+7)%7)+21;if(near([11,tg],-10,1))return'thanksgiving';
-  if((m===10&&day>=15)||(m===11&&day<=1))return'halloween';
-  if((m===12&&day>=29)||(m===1&&day<=3))return'newyear';
-  if(m===12&&day<=26)return'xmas';
-  if(m===2&&day>=8&&day<=14)return'valentine';
-  if(m===3&&day>=10&&day<=17)return'stpatrick';
-  const e=easterOf(y),ed=Math.round((D0-e)/864e5);if(ed>=-7&&ed<=1)return'easter';
-  if((m===6&&day>=28)||(m===7&&day<=5))return'july4';
-  return null}
-function pix(k,h){const T=THEMES[k];if(!T)return'';let c='';T.icon.forEach((row,y)=>[...row].forEach((ch,x)=>{c+=`<circle cx="${x*4+2}" cy="${y*4+2}" r="1.6"${ch==='#'?'':' opacity=".16"'}/>`}));
-  return`<svg viewBox="0 0 28 28" width="${h}" height="${h}" fill="currentColor" style="color:var(--acc);flex:none" aria-hidden="true">${c}</svg>`}
-let HK=null;
-function applyTheme(){const t=S.settings.theme||'auto',r=document.documentElement,st=r.style;if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;
+function applyTheme(){const t=S.settings.theme||'auto',r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;
   const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
-  ['acc','bg','surf','dot','line','g1','g2'].forEach(k=>st.removeProperty('--'+k));
-  const hs=S.settings.holiday||'auto';HK=hs==='off'?null:hs==='auto'?holidayFor(new Date()):(THEMES[hs]?hs:null);
-  let bg=dark?'#0F0F0E':'#F4F1EA';
-  if(HK){const P=THEMES[HK][dark?'dark':'light'];for(const k in P)st.setProperty('--'+k,P[k]);bg=P.bg}
-  document.body.classList.toggle('hol',!!HK);$('meta[name=theme-color]').content=bg;G.col=null;if(view==='graph')redraw()}
+  $('meta[name=theme-color]').content=dark?'#0F0F0E':'#F4F1EA';G.col=null;if(view==='graph')redraw()}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{applyTheme();render()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){const o=HK;applyTheme();if(HK!==o)render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)applyTheme()});
 
 /* ---------- dates, categories ---------- */
 function dueLabel(s){const t=ymd(new Date());if(s===t)return['TODAY',0];
   const d=Math.round((new Date(s+'T00:00')-new Date(t+'T00:00'))/864e5);
   if(d<0)return['LATE '+(-d)+'D',-1];if(d===1)return['TMRW',1];
   const dt=new Date(s+'T00:00');if(d<7)return[DOW[dt.getDay()],d];return[MON[dt.getMonth()]+' '+dt.getDate(),d]}
-const CATS=['Produce','Dairy & eggs','Meat & fish','Pantry','Frozen','Household','Other'];
-const KW={Produce:'apple banana lemon lime onion garlic tomato potato lettuce spinach carrot pepper avocado berr fruit veg herb basil cucumber mushroom ginger orange grape kale salad celery',
- 'Dairy & eggs':'milk cheese butter yogurt yoghurt egg cream',
- 'Meat & fish':'chicken beef pork fish salmon tuna shrimp bacon sausage steak turkey ham',
- Pantry:'rice pasta flour sugar oil salt spice coffee tea bread cereal oat bean sauce nut honey jam cracker chip snack',
- Frozen:'frozen ice pizza fries',
- Household:'soap paper towel tissue detergent sponge trash bag shampoo toothpaste battery bulb foil wrap'};
-function guessCat(n){n=n.toLowerCase();for(const c in KW)if(KW[c].split(' ').some(k=>n.includes(k)))return c;return'Other'}
-
+const CATS=['Produce','Bakery','Meat & fish','Dairy & eggs','Frozen','Pantry','Beverages','Snacks','Household','Personal care','Other'];
+const aW=a=>new RegExp('\\b(?:'+a.join('|')+')(?:s|es)?\\b','i');
+const AISLE_RULES=[
+ ['Frozen',aW(['frozen','ice cream','gelato','popsicle','sorbet','tater tot','ice','fish stick','pizza'])],
+ ['Dairy & eggs',aW(['almond milk','oat milk','soy milk','cashew milk','rice milk','plant milk'])],
+ ['Pantry',aW(['peanut butter','almond butter','nut butter','coconut milk','coconut cream','tomato sauce','tomato paste','pasta sauce','chicken broth','beef broth','vegetable broth','broth','stock','black pepper','olive oil','canned [a-z]+','can of [a-z]+','tuna','baking soda','baking powder','soy sauce','hot sauce','maple syrup','vinegar','bread crumb','peanut','almond','cashew','walnut','pecan','pistachio'])],
+ ['Personal care',aW(['body wash','shower gel','shampoo','conditioner','toothpaste','toothbrush','deodorant','razor','shaving cream','lotion','sunscreen','floss','mouthwash','tampon','makeup','mascara','vitamin','ibuprofen','tylenol','advil','medicine','bandage','band-aid','cotton swab','q-tip','chapstick','lip balm'])],
+ ['Household',aW(['dish soap','hand soap','soap','detergent','paper towel','toilet paper','tissue','kleenex','sponge','trash bag','garbage bag','foil','plastic wrap','cling wrap','ziploc','sandwich bag','batter(?:y|ies)','light bulb','bulb','cleaner','bleach','laundry','dryer sheet','napkin','candle','air filter','wipe','dog food','cat food','cat litter','litter','charcoal','lighter','matches'])],
+ ['Snacks',aW(['tortilla chip','potato chip','corn chip','chip','cracker','popcorn','pretzel','candy','chocolate','cookie','granola bar','trail mix','gumm(?:y|ies)','snack','jerky','protein bar','granola','fruit snack','marshmallow','gum'])],
+ ['Bakery',aW(['hot dog bun','hamburger bun','burger bun','bread','bagel','bun','roll','tortilla','pita','croissant','muffin','baguette','cake','donut','doughnut','naan','sourdough','pastry','pie','cupcake','brioche','biscuit'])],
+ ['Meat & fish',aW(['chicken','beef','pork','turkey','ham','bacon','sausage','steak','lamb','fish','salmon','shrimp','cod','tilapia','hot dog','salami','pepperoni','rib','brisket','meatball','crab','lobster','scallop','deli meat','prosciutto'])],
+ ['Dairy & eggs',aW(['milk','cheese','butter','yogurt','yoghurt','egg','cream','kefir','half and half','creamer','margarine'])],
+ ['Beverages',aW(['coffee','tea','juice','soda','water','seltzer','beer','wine','kombucha','lemonade','cola','energy drink','cider','whiskey','vodka','gin','tequila','rum','liquor','sports drink','gatorade','ginger ale'])],
+ ['Produce',aW(['apple','banana','orange','lemon','lime','grape','[a-z]*berr(?:y|ies)','[a-z]*melon','peach','pear','plum','mango','pineapple','avocado','tomato','potato','onion','garlic','ginger','carrot','celery','lettuce','spinach','kale','cabbage','broccoli','cauliflower','cucumber','pepper','zucchini','squash','mushroom','corn','herb','basil','cilantro','parsley','mint','salad','eggplant','asparagus','beet','radish','pea','fruit','veg','vegetable','scallion','shallot','leek','pumpkin','cherr(?:y|ies)','kiwi','coconut','greens'])],
+ ['Pantry',aW(['rice','pasta','noodle','spaghetti','macaroni','flour','sugar','salt','spice','oil','sauce','ketchup','mustard','mayo','mayonnaise','cereal','oat','oatmeal','bean','lentil','soup','honey','jam','jelly','syrup','nut','seed','baking','yeast','cocoa','cinnamon','vanilla','chickpea','quinoa','couscous','salsa','dressing'])]];
+const normKey=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(w=>w.replace(/ies$/,'y').replace(/([^s])s$/,'$1')).join(' ');
+function guessCat(name,base){const k=normKey(name),L=(S&&S.settings&&S.settings.aisles)||{};if(!base&&k&&L[k])return L[k];
+  const t=String(name||'').toLowerCase();for(const[c,re]of AISLE_RULES)if(re.test(t))return c;return'Other'}
+function learnAisle(title,cat){const k=normKey(title);if(!k)return;S.settings.aisles=S.settings.aisles||{};S.settings.aisles[k]=cat}
+function forgetAisle(title){const k=normKey(title);if(S.settings.aisles)delete S.settings.aisles[k]}
 /* ---------- views ---------- */
 let view='tasks',tagF=null,showDone=false,q='',focusQA=false;
 const TABS=[['tasks','TASKS'],['grocery','GROCERY'],['notes','NOTES'],['graph','GRAPH']];
@@ -316,14 +290,14 @@ function tasksView(){
   const all=S.items.filter(i=>i.type==='task'&&tagOk(i));
   const open=all.filter(i=>!i.done).sort(byOrder);
   const done=all.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  return`<form class="qa" id="qa" data-type="task"><input name="t" placeholder="Add a task" enterkeyhint="done" autocomplete="off"><button aria-label="Add">+</button></form>`+tagChips('task')+
-   (open.length?'<div id="tlist">'+open.map(taskRow).join('')+'</div>':emptyState('CLEAR','Nothing open. Enjoy it.'))+
+  return``+tagChips('task')+
+   (open.length?'<div id="tlist">'+open.map(taskRow).join('')+'</div>':emptyState('CLEAR','Nothing open. Tap + to add a task.'))+
    (done.length?`<div class="sec"><button class="link" style="color:var(--mut)" data-act="donetoggle">${showDone?'HIDE':'SHOW'} DONE (${done.length})</button>${showDone?'<button class="link" data-act="cleardone">CLEAR</button>':''}</div>${showDone?done.map(taskRow).join(''):''}`:'')}
 function groRow(i){return`<div class="row sm ${i.done?'done':''}" data-act="edit" data-id="${i.id}"><button class="chk ${i.done?'on':''}" data-act="toggle" data-id="${i.id}" aria-label="Toggle"></button><div class="grow t">${fmt(i.title)}</div></div>`}
 function groceryView(){
   const all=S.items.filter(i=>i.type==='grocery'),open=all.filter(i=>!i.done),done=all.filter(i=>i.done);
-  let h=`<form class="qa" id="qa" data-type="grocery"><input name="t" placeholder="Add items" enterkeyhint="done" autocomplete="off"><button aria-label="Add">+</button></form><div class="mono hint">Comma separate to add several</div>`;
-  if(!all.length)return h+emptyState('EMPTY','Your list is empty.');
+  let h='';
+  if(!all.length)return h+emptyState('EMPTY','Your list is empty. Tap + to add items.');
   CATS.forEach(c=>{const l=open.filter(i=>i.cat===c);if(l.length)h+=`<div class="sec"><span class="mono">${esc(c)}</span><span class="mono">${l.length}</span></div>`+l.map(groRow).join('')});
   if(done.length)h+=`<div class="sec"><span class="mono">IN BASKET (${done.length})</span><button class="link" data-act="clearchecked">CLEAR</button></div>`+done.map(groRow).join('');
   return h}
@@ -341,7 +315,7 @@ function render(){
   const counts={tasks:S.items.filter(i=>i.type==='task'&&!i.done).length,grocery:S.items.filter(i=>i.type==='grocery'&&!i.done).length,notes:S.items.filter(i=>i.type==='note').length,graph:0};
   const cnt=view==='graph'?G.nodes.length:counts[view];
   const stale=S.items.length&&(!S.settings.lastBackup||Date.now()-S.settings.lastBackup>14*864e5);
-  $('#hd').innerHTML=`<div class="hd-l"><div class="mono hd-date">${HK?pix(HK,15):''}<span>${DOW[d.getDay()]} / ${pad(d.getDate())} ${MON[d.getMonth()]}</span></div><div class="hd-row">${dot(TABS.find(t=>t[0]===view)[1],28)}<span class="hd-count">${view==='graph'?'':dot(pad(cnt),28)}</span></div></div><button class="icon-btn" data-act="settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24">${IC.gear}</svg>${stale?'<i class="pip"></i>':''}</button>`;
+  $('#hd').innerHTML=`<div class="hd-l"><div class="mono hd-date"><span>${DOW[d.getDay()]} / ${pad(d.getDate())} ${MON[d.getMonth()]}</span></div><div class="hd-row">${dot(TABS.find(t=>t[0]===view)[1],28)}<span class="hd-count">${view==='graph'?'':dot(pad(cnt),28)}</span></div></div><button class="icon-btn" data-act="settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24">${IC.gear}</svg>${stale?'<i class="pip"></i>':''}</button>`;
   $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${view===k?'on':''}" data-act="tab" data-v="${k}" aria-label="${l}">${ic(k)}<span>${l}</span></button>`).join('');
   main.className=view==='graph'?'graph':'';$('.fab').style.display='';
   main.innerHTML=({tasks:tasksView,grocery:groceryView,notes:notesView,graph:graphView})[view]();
@@ -368,16 +342,16 @@ function closeSheet(){if(!sheetOpen)return;if(history.state&&history.state.sheet
 window.addEventListener('popstate',()=>{if(sheetOpen)hideSheet()});
 
 function openEditor(id,type,preset){
-  flushEditor();RD=false;$('#sheet').classList.remove('reading');
+  flushEditor();RD=false;
   const ex=id?S.items.find(i=>i.id===id):null;const n=Date.now();
   ED={isNew:!ex,it:ex?{...ex}:{id:uid(),type:type||'note',title:'',body:'',done:false,due:'',cat:'Other',created:n,updated:n,...(preset||{})}};
-  ED.it.tags=[...(ED.it.tags||[])];ED.it.links=[...(ED.it.links||[])];if(ED.isNew&&ED.it.type==='grocery'&&!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');CM=null;
+  ED.it.tags=[...(ED.it.tags||[])];ED.it.links=[...(ED.it.links||[])];if(ED.isNew&&ED.it.type==='grocery'&&!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');CM=null;ED.catManual=!!ex;ED.catChanged=false;
   const it=ED.it,back=(IDX.back.get(it.id)||[]),outl=[...new Set(((IDX.P.get(it.id)||{links:[]}).links).map(l=>IDX.by.get(l.toLowerCase())).filter(x=>x&&x.id!==it.id))];
-  showSheet(`<div class="grab"></div><div class="sh-top"><div class="seg">${['task','grocery','note'].map(t=>`<button data-act="ty" data-t="${t}" class="${it.type===t?'on':''}">${t.toUpperCase()}</button>`).join('')}</div><button class="icon-btn sm" id="rdbtn" data-act="rdtoggle" aria-label="Read or edit">${ic('eye')}</button></div>
+  showSheet(`<div class="grab"></div><div class="sh-top"><div class="seg">${['task','grocery','note'].map(t=>`<button data-act="ty" data-t="${t}" class="${it.type===t?'on':''}">${t.toUpperCase()}</button>`).join('')}</div><button class="btn pri sm" id="donebtn" data-act="rdmode" data-m="read" hidden>DONE</button></div>
   <div class="sh-body">
    <input id="e-title" class="e-title" placeholder="Title" value="${esc(it.title)}" autocomplete="off">
    <div class="meta-row only-task"><button class="chk ${it.done?'on':''}" id="e-done" data-act="edone" aria-label="Done"></button><span class="mono">DUE</span><input type="date" id="e-due" value="${esc(it.due||'')}"><button class="chip" data-act="due" data-d="0">TODAY</button><button class="chip" data-act="due" data-d="1">TMRW</button><button class="chip" data-act="due" data-d="-1">NONE</button></div>
-   <div class="meta-row only-grocery"><span class="mono">AISLE</span><select id="e-cat">${CATS.map(c=>`<option ${c===it.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+   <div class="only-grocery"><div class="mono" style="margin-bottom:6px">AISLE</div><div class="meta-row" id="e-cats"></div></div>
    <div class="edwrap"><div class="mir" id="e-mirror" aria-hidden="true"></div><textarea id="e-body" placeholder="Write here. Add links and tags with the buttons below.">${esc(it.body)}</textarea></div>
    <div class="md" id="e-read" hidden></div>
    <div class="pills" id="chips"></div>
@@ -385,13 +359,17 @@ function openEditor(id,type,preset){
   </div>
   <div class="tools"><div class="sug" id="sug"></div><input id="chipin" class="chipin" hidden autocomplete="off" autocapitalize="none" enterkeyhint="done"><div class="tbar"><button class="chip" data-act="lf" data-k="h1">H1</button><button class="chip" data-act="lf" data-k="h2">H2</button><button class="chip" data-act="lf" data-k="h3">H3</button><button class="chip" data-act="bullet">• LIST</button><button class="chip" data-act="lf" data-k="c">○ CHECK</button><button class="chip" data-act="addlink">+ LINK</button><button class="chip" data-act="addtag">+ TAG</button><button class="chip only-task" data-act="totop">↑ TOP</button></div></div>
   <div class="sh-foot"><button class="btn danger" data-act="del">${ED.isNew?'DISCARD':'DELETE'}</button><button class="btn pri" data-act="close">DONE</button></div>`,'edit',it.type);
-  syncEd();renderChips();
+  syncEd();renderChips();renderCats();setTitlePh();setReading(!ED.isNew);
   if(ED.isNew&&!(preset&&preset.title))setTimeout(()=>{const t=$('#e-title');if(t)t.focus()},320)}
-function readEditor(){if(!ED||!$('#e-title'))return;const it=ED.it;it.title=$('#e-title').value.trim();it.body=$('#e-body').value.replace(/\s+$/,'');it.due=$('#e-due').value||'';it.cat=$('#e-cat').value}
+function readEditor(){if(!ED||!$('#e-title'))return;const it=ED.it;it.title=$('#e-title').value.trim();it.body=$('#e-body').value.replace(/\s+$/,'');it.due=$('#e-due').value||''}
 function finishEditor(){if(!ED)return;readEditor();const it=ED.it;extractTokens(it);
   if(!it.title&&!it.body){if(!ED.isNew){it.title='Untitled'}else return}
   if(!it.title)it.title=prev(it.body.split('\n')[0],60)||'Untitled';
-  if(it.type==='grocery'&&ED.isNew)it.cat=it.cat==='Other'?guessCat(it.title):it.cat;
+  if(it.type==='grocery'){const g=guessCat(it.title,true);
+    if(ED.catChanged){if(it.cat!==g)learnAisle(it.title,it.cat);else forgetAisle(it.title)}
+    if(ED.isNew&&!ED.catManual)it.cat=guessCat(it.title);
+    if(ED.isNew&&it.title.includes(',')){const parts=it.title.split(',').map(x=>x.trim()).filter(Boolean);
+      if(parts.length>1){parts.slice(1).forEach((t,k)=>S.items.push({...it,id:uid(),title:t,cat:ED.catManual?it.cat:guessCat(t),tags:[...it.tags],links:[...it.links],created:it.created+k+1,updated:it.updated+k+1}));it.title=parts[0];if(!ED.catManual)it.cat=guessCat(parts[0])}}}
   if(it.type==='task'&&typeof it.order!=='number')it.order=minOrder()-1;
   const ex=S.items.find(i=>i.id===it.id);
   if(ex){const changed=['title','body','due','cat','type','done'].some(k=>ex[k]!==it[k])||JSON.stringify([ex.tags||[],ex.links||[]])!==JSON.stringify([it.tags,it.links]);Object.assign(ex,it);if(changed)ex.updated=Date.now()}
@@ -416,31 +394,46 @@ function mirrorHTML(t){let h=esc(t);
   h=h.replace(TAG_RE,'$1<span class="tg">#$2</span>');
   h=h.replace(LINK_RE,'<i class="br">[[</i><span class="wu">$1</span><i class="br">]]</i>');
   return h+' '}
-function syncEd(){const ta=$('#e-body'),m=$('#e-mirror');if(!ta||!m)return;m.innerHTML=mirrorHTML(ta.value);ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
-function edText(ta,text){ta.focus();let ok=false;try{ok=text===''?document.execCommand('delete'):document.execCommand('insertText',false,text)}catch(e){}
-  if(!ok){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}}
+function keepScroll(fn){const ta=$('#e-body'),sb=ta&&ta.closest('.sh-body'),st=sb?sb.scrollTop:0;fn();if(sb&&sb.scrollTop!==st)sb.scrollTop=st}
+function syncEd(){const ta=$('#e-body'),m=$('#e-mirror');if(!ta||!m)return;keepScroll(()=>{m.innerHTML=mirrorHTML(ta.value);ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'})}
+function edText(ta,text){keepScroll(()=>{ta.focus({preventScroll:true});let ok=false;try{ok=text===''?document.execCommand('delete'):document.execCommand('insertText',false,text)}catch(e){}
+  if(!ok){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}})}
 const LP=/^(\s*)(?:(#{1,3}) |(- \[[ xX]\] )|([-*] ))?(.*)$/;
 function lineFmt(kind){const ta=$('#e-body');if(!ta)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,ls=lineStart(v,a),eb=(b>a&&v[b-1]==='\n')?b-1:b;let le=v.indexOf('\n',eb);if(le<0)le=v.length;
   const lines=v.slice(ls,le).split('\n'),pref={h1:'# ',h2:'## ',h3:'### ',b:'- ',c:'- [ ] '}[kind];if(!pref)return;
   const P=lines.map(l=>{const m=l.match(LP);return{ind:m[1],t:m[2]?'h'+m[2].length:m[3]?'c':m[4]?'b':'n',mk:m[3]||'',text:m[5],blank:!l.trim()}}),nb=P.filter(x=>!x.blank),all=nb.length>0&&nb.every(x=>x.t===kind);
   const out=P.map(x=>x.blank?(lines.length===1?x.ind+pref:''):all?x.ind+x.text:x.ind+(kind==='c'&&x.t==='c'?x.mk:pref)+x.text).join('\n');
   ta.focus();ta.setSelectionRange(ls,le);edText(ta,out);if(lines.length>1)ta.setSelectionRange(ls,ls+out.length)}
-document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph'))return;
+document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e-body')return;
+  if(e.inputType==='deleteContentBackward'&&ta.selectionStart===ta.selectionEnd){const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),k=v.slice(ls,pos).match(/^(\s*)(- \[[ xX]\] |[-*] |#{1,3} )$/);
+    if(k){e.preventDefault();ta.setSelectionRange(ls+k[1].length,pos);edText(ta,'');return}}
+  if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;
   if(ta.selectionStart!==ta.selectionEnd)return;const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),m=v.slice(ls,pos).match(/^(\s*)(- \[[ xX]\] |[-*] )(.*)$/);if(!m)return;
   e.preventDefault();if(!m[3].trim()){ta.setSelectionRange(ls,pos);edText(ta,'')}else edText(ta,'\n'+m[1]+(m[2].startsWith('- [')?'- [ ] ':m[2]))});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.tools button'))e.preventDefault()});
+/* tap a checkbox in the editor to tick it (no caret, no keyboard) */
+function cbHit(x,y){const m=$('#e-mirror');if(!m)return-1;const sp=[...m.querySelectorAll('.cbx')];
+  for(let k=0;k<sp.length;k++){const r=sp[k].getBoundingClientRect(),cx=(r.left+r.right)/2;if(Math.abs(x-cx)<=24&&y>=r.top-7&&y<=r.bottom+7)return k}return-1}
+function toggleCheckAt(k){const ta=$('#e-body'),re=/^[ \t]*- \[[ xX]\]/gm;let m,i=0;
+  while((m=re.exec(ta.value))){if(i++===k){const pos=m.index+m[0].length-2;ta.setRangeText(ta.value[pos]===' '?'x':' ',pos,pos+1,'preserve');ta.dispatchEvent(new Event('input',{bubbles:true}));return}}}
+document.addEventListener('mousedown',e=>{if(!e.target||e.target.id!=='e-body')return;const k=cbHit(e.clientX,e.clientY);if(k<0)return;e.preventDefault();toggleCheckAt(k)});
 
 /* ---------- read mode (rendered markdown) ---------- */
 let RD=false;
+document.addEventListener('focusin',e=>{if(RD&&e.target&&(e.target.id==='e-title'||e.target.id==='chipin'))setReading(false)});
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#e-read');if(!r||!RD||e.target.closest('.md-cb'))return;setReading(false);const ta=$('#e-body');if(ta){ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}});
 function renderMD(t){let h='';String(t||'').split('\n').forEach((l,i)=>{let m;
   if(!l.trim()){h+='<div class="md-gap"></div>';return}
   if(m=l.match(/^(#{1,3}) (.*)$/)){h+=`<div class="md-h md-h${m[1].length}">${esc(m[2])}</div>`;return}
   if(m=l.match(/^(\s*)- \[([ xX])\] ?(.*)$/)){const on=m[2]!==' ';h+=`<div class="md-li md-cb ${on?'done':''}" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px" data-act="mdcheck" data-i="${i}"><span class="chk ${on?'on':''}"></span><span class="md-t">${esc(m[3])}</span></div>`;return}
   if(m=l.match(/^(\s*)[-*] (.*)$/)){h+=`<div class="md-li" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px"><span class="md-b">•</span><span class="md-t">${esc(m[2])}</span></div>`;return}
   h+=`<div class="md-p">${esc(l)}</div>`});return h}
-function renderRead(){const r=$('#e-read'),ta=$('#e-body');if(!r||!ta)return;r.innerHTML=ta.value.trim()?renderMD(ta.value):'<div class="md-p" style="color:var(--mut)">Nothing written yet.</div>'}
-function setReading(on){RD=on;const s=$('#sheet'),r=$('#e-read');if(!s||!r)return;s.classList.toggle('reading',on);r.hidden=!on;const b=$('#rdbtn');if(b)b.innerHTML=ic(on?'edit':'eye');
+function renderRead(){const r=$('#e-read'),ta=$('#e-body');if(!r||!ta)return;r.innerHTML=ta.value.trim()?renderMD(ta.value):'<div class="md-p" style="color:var(--mut)">Tap to write.</div>'}
+function setReading(on){RD=on;const s=$('#sheet'),r=$('#e-read');if(!s||!r)return;s.classList.toggle('reading',on);r.hidden=!on;const db=$('#donebtn');if(db)db.hidden=on;if(on&&CM){CM=null;const ci=$('#chipin');if(ci)ci.hidden=true;const sg=$('#sug');if(sg)sg.innerHTML=''}
   if(on){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();renderRead()}else syncEd()}
+
+function renderCats(){const b=$('#e-cats');if(!b||!ED)return;b.innerHTML=CATS.map(c=>`<button class="chip ${c===ED.it.cat?'on':''}" data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}
+function setTitlePh(){const t=$('#e-title');if(t&&ED)t.placeholder={task:'Task',grocery:'Item name (commas add several)',note:'Title'}[ED.it.type]||'Title'}
 
 /* ---------- chips (links + tags) ---------- */
 function renderChips(){const box=$('#chips');if(!box||!ED)return;const it=ED.it;
@@ -493,9 +486,6 @@ function openSettings(){const th=S.settings.theme||'auto',lb=S.settings.lastBack
    <div>${dot('SETTINGS',22)}</div>
    <h4 class="mono">Appearance</h4>
    <div class="seg">${['auto','light','dark'].map(t=>`<button data-act="theme" data-t="${t}" class="${th===t?'on':''}">${t.toUpperCase()}</button>`).join('')}</div>
-   <h4 class="mono">Holiday theme</h4>
-   <div class="hol-g">${[['off','OFF'],['auto','AUTO']].map(([k,l])=>`<button class="chip ${(S.settings.holiday||'auto')===k?'on':''}" data-act="holiday" data-k="${k}">${l}</button>`).join('')}${Object.keys(THEMES).map(k=>`<button class="chip ${(S.settings.holiday||'auto')===k?'on':''}" data-act="holiday" data-k="${k}">${pix(k,14)}${esc(THEMES[k].name.toUpperCase())}</button>`).join('')}</div>
-   <p>${(S.settings.holiday||'auto')==='auto'?(HK?'Auto is showing '+esc(THEMES[HK].name)+' right now.':'Auto switches on a few days before each holiday. No holiday right now.'):'Auto switches on a few days before each holiday.'}</p>
    <h4 class="mono">Backup</h4>
    <p>Everything lives on this device only. Export a markdown file now and then. It opens in any editor, including Obsidian.</p>
    <p class="mono">${lb?'LAST BACKUP '+new Date(lb).toLocaleDateString():'NEVER BACKED UP'} / ${S.items.length} ITEMS / ${kb} KB</p>
@@ -613,11 +603,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
    tagchip:()=>{if(sheetOpen&&mode==='edit'){flushEditor();ED=null;openTagSheet(d.t)}else{tagF=d.t;render()}},
    rmchip:()=>{if(!ED)return;const k=d.k==='l'?'links':'tags';ED.it[k]=ED.it[k].filter(x=>x!==d.t);renderChips();chipSug()},
    addlink:()=>openChipIn('link'),addtag:()=>openChipIn('tag'),chippick:()=>addChip(d.t),
-   bullet:()=>lineFmt('b'),lf:()=>lineFmt(d.k),rdtoggle:()=>setReading(!RD),
+   bullet:()=>lineFmt('b'),lf:()=>lineFmt(d.k),rdmode:()=>setReading(d.m==='read'),
    mdcheck:()=>{const ta=$('#e-body');if(!ta)return;const L=ta.value.split('\n'),n=+d.i;L[n]=L[n].replace(/\[( |x|X)\]/,(m,c)=>c===' '?'[x]':'[ ]');ta.value=L.join('\n');syncEd();renderRead()},
-   holiday:()=>{S.settings.holiday=d.k;save();applyTheme();render();openSettings()},noop:()=>{},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
+   noop:()=>{},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
    gcreate:()=>openEditor(null,'note',{title:d.t}),
-   ty:()=>{if(!ED)return;ED.it.type=d.t;if(d.t==='grocery'&&!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');renderChips();$('#sheet').dataset.type=d.t;syncEd();document.querySelectorAll('.seg [data-act=ty]').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));if(d.t==='grocery'&&$('#e-cat').value==='Other')$('#e-cat').value=guessCat($('#e-title').value)},
+   ty:()=>{if(!ED)return;const prevT=ED.it.type;ED.it.type=d.t;
+     if(d.t==='grocery'){if(!ED.it.tags.includes('grocery'))ED.it.tags.push('grocery');if(!ED.catManual||ED.it.cat==='Other')ED.it.cat=guessCat($('#e-title').value)}
+     else if(prevT==='grocery')ED.it.tags=ED.it.tags.filter(x=>x!=='grocery');
+     renderChips();renderCats();setTitlePh();$('#sheet').dataset.type=d.t;syncEd();document.querySelectorAll('.seg [data-act=ty]').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t))},
+   cat:()=>{if(!ED)return;ED.it.cat=d.v;ED.catManual=true;ED.catChanged=true;renderCats()},
    edone:()=>{if(!ED)return;ED.it.done=!ED.it.done;ED.it.doneAt=ED.it.done?Date.now():0;$('#e-done').classList.toggle('on',ED.it.done)},
    due:()=>{const n=+d.d;if(n<0){$('#e-due').value='';return}const t=new Date();t.setDate(t.getDate()+n);$('#e-due').value=ymd(t)},
    ins:()=>{const ta=$('#e-body');ta.focus();insertAtCaret(d.s)},
@@ -632,7 +626,8 @@ document.addEventListener('submit',e=>{if(e.target.id==='qa'){e.preventDefault()
 document.addEventListener('input',e=>{
   if(e.target.id==='sq'){q=e.target.value;$('#list').innerHTML=notesList()}
   if(e.target.id==='e-body'){syncEd();updateSug()}
-  if(e.target.id==='chipin')chipSug();});
+  if(e.target.id==='chipin')chipSug();
+  if(e.target.id==='e-title'&&ED&&ED.it.type==='grocery'&&!ED.catManual){ED.it.cat=guessCat(e.target.value);renderCats()}});
 document.addEventListener('keyup',e=>{if(e.target.id==='e-body')updateSug()});
 document.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(String(r.result));r.readAsText(f);e.target.value=''}});
 
