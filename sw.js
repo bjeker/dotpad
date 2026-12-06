@@ -1,27 +1,6 @@
-const CACHE = 'dotpad-v24';
-const FILES = ['./', './index.html', './manifest.json', './facts.js', './icon-192.png', './icon-512.png'];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit => {
-      const net = fetch(e.request).then(r => {
-        if (r && r.status === 200 && (r.type === 'basic' || r.type === 'cors')) {
-          const copy = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
-        return r;
-      }).catch(() => hit);
-      return hit || net;
-    })
-  );
-});
+const C='dotbudget-v16',F=['./','index.html','app.js','graph.js','mascot.js','markdown.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/source-serif-4-latin-500-normal.woff2','fonts/exo-2-latin-400-normal.woff2','fonts/inter-latin-500-normal.woff2','fonts/texgyreheros-regular.otf','fonts/inter-latin-600-normal.woff2','fonts/inter-latin-400-normal.woff2','fonts/exo-2-latin-500-normal.woff2'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('dotbudget-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+// network first, cache as offline fallback
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+ e.respondWith(fetch(e.request).then(r=>{if(r.ok||r.type==='opaque'){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request)))});
