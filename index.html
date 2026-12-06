@@ -571,7 +571,6 @@ function openSettings(){const th=S.settings.theme||'auto',lb=S.settings.lastBack
    <button class="btn pri full" data-act="export">EXPORT MARKDOWN</button>
    <button class="btn full" data-act="import">IMPORT MARKDOWN</button>
    <input type="file" id="imp" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
-   <h4 class="mono">Danger zone</h4>
   </div><div class="sh-foot"><span></span><button class="btn pri" data-act="close">DONE</button></div>`,'settings')}
 const meta=i=>JSON.stringify({id:i.id,type:i.type,title:i.title,done:!!i.done,due:i.due||'',cat:i.cat||'Other',created:i.created,updated:i.updated,order:i.order,tags:i.tags||[],links:i.links||[]}).replace(/>/g,'\\u003e').replace(/</g,'\\u003c');
 function toMarkdown(){let o=`# Dotpad backup\n\nExported ${new Date().toISOString()} - ${S.items.length} items\n\n`;
