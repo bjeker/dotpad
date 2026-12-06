@@ -1,4 +1,4 @@
-const CACHE = 'dotpad-v24';
+const CACHE = 'dotpad-v27';
 const FILES = ['./', './index.html', './manifest.json', './facts.js', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,16 +12,14 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  // network first (so updates show on the next open), cache as the offline fallback
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit => {
-      const net = fetch(e.request).then(r => {
-        if (r && r.status === 200 && (r.type === 'basic' || r.type === 'cors')) {
-          const copy = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
-        return r;
-      }).catch(() => hit);
-      return hit || net;
-    })
+    fetch(e.request, { cache: 'no-cache' }).then(r => {
+      if (r && r.status === 200 && r.type === 'basic') {
+        const copy = r.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+      }
+      return r;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

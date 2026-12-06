@@ -269,7 +269,7 @@ const IC={
   grocery:'<path d="M4 9h16l-1.5 9a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7L4 9z"/><path d="M8 9l3-5M16 9l-3-5"/>',
   notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
   graph:'<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8 8l3 8M16.5 8l-3.5 8M8.2 7h7.6"/>',
-  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'};
+  gear:'<path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${IC[k]}</svg>`;
 
 /* ---------- state ---------- */
@@ -494,13 +494,22 @@ document.addEventListener('mousedown',e=>{if(!e.target||e.target.id!=='e-body')r
 /* ---------- read mode (rendered markdown) ---------- */
 let RD=false;
 document.addEventListener('focusin',e=>{if(RD&&e.target&&(e.target.id==='e-title'||e.target.id==='chipin'))setReading(false)});
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#e-read');if(!r||!RD||e.target.closest('.cbw'))return;setReading(false);const ta=$('#e-body');if(ta){ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}});
+function caretFromTap(x,y){const ta=$('#e-body'),r=$('#e-read');if(!ta||!r)return null;const lines=ta.value.split('\n'),bl=[...r.querySelectorAll('[data-l]')];if(!bl.length)return ta.value.length;
+  let b=document.elementFromPoint(x,y);b=b&&b.closest&&b.closest('[data-l]');if(!b||!r.contains(b)){let best=1e9;bl.forEach(el=>{const q=el.getBoundingClientRect(),d=y<q.top?q.top-y:y>q.bottom?y-q.bottom:0;if(d<best){best=d;b=el}})}
+  const li=+b.dataset.l,l=lines[li]||'';let start=0;for(let k=0;k<li;k++)start+=lines[k].length+1;
+  const t=b.querySelector('.md-t')||(b.classList.contains('md-p')||b.classList.contains('md-h')?b:null);let col=l.length;
+  if(t){const m=l.match(/^(\s*- \[[ xX]\] ?|\s*[-*] |#{1,3} )/),pre=b.classList.contains('md-p')?0:(m?m[0].length:0);let off=null;
+    try{if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(x,y);if(c&&t.contains(c.offsetNode))off=c.offset}else if(document.caretRangeFromPoint){const c=document.caretRangeFromPoint(x,y);if(c&&t.contains(c.startContainer))off=c.startOffset}}catch(e){}
+    if(off==null){const q=t.getBoundingClientRect();off=x<=q.left?0:x>=q.right?l.length-pre:Math.round((x-q.left)/q.width*(l.length-pre))}
+    col=Math.max(0,Math.min(l.length,pre+off))}
+  return start+col}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#e-read');if(!r||!RD||e.target.closest('.cbw'))return;let pos=null;try{pos=caretFromTap(e.clientX,e.clientY)}catch(x){}setReading(false);const ta=$('#e-body');if(ta){if(pos==null)pos=ta.value.length;ta.focus({preventScroll:true});ta.setSelectionRange(pos,pos)}});
 function renderMD(t){let h='';String(t||'').split('\n').forEach((l,i)=>{let m;
-  if(!l.trim()){h+='<div class="md-gap"></div>';return}
-  if(m=l.match(/^(#{1,3}) (.*)$/)){h+=`<div class="md-h md-h${m[1].length}">${esc(m[2])}</div>`;return}
-  if(m=l.match(/^(\s*)- \[([ xX])\] ?(.*)$/)){const on=m[2]!==' ';h+=`<div class="md-li md-cb ${on?'done':''}" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px" ><span class="cbw" data-act="mdcheck" data-i="${i}"><span class="chk ${on?'on':''}"></span></span><span class="md-t">${esc(m[3])}</span></div>`;return}
-  if(m=l.match(/^(\s*)[-*] (.*)$/)){h+=`<div class="md-li" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px"><span class="md-b">•</span><span class="md-t">${esc(m[2])}</span></div>`;return}
-  h+=`<div class="md-p">${esc(l)}</div>`});return h}
+  if(!l.trim()){h+=`<div class="md-gap" data-l="${i}"></div>`;return}
+  if(m=l.match(/^(#{1,3}) (.*)$/)){h+=`<div data-l="${i}" class="md-h md-h${m[1].length}">${esc(m[2])}</div>`;return}
+  if(m=l.match(/^(\s*)- \[([ xX])\] ?(.*)$/)){const on=m[2]!==' ';h+=`<div data-l="${i}" class="md-li md-cb ${on?'done':''}" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px" ><span class="cbw" data-act="mdcheck" data-i="${i}"><span class="chk ${on?'on':''}"></span></span><span class="md-t">${esc(m[3])}</span></div>`;return}
+  if(m=l.match(/^(\s*)[-*] (.*)$/)){h+=`<div data-l="${i}" class="md-li" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px"><span class="md-b">•</span><span class="md-t">${esc(m[2])}</span></div>`;return}
+  h+=`<div data-l="${i}" class="md-p">${esc(l)}</div>`});return h}
 function renderRead(){const r=$('#e-read'),ta=$('#e-body');if(!r||!ta)return;r.innerHTML=ta.value.trim()?renderMD(ta.value):'<div class="md-p" style="color:var(--mut)">Tap to write.</div>'}
 function setReading(on){RD=on;const s=$('#sheet'),r=$('#e-read');if(!s||!r)return;s.classList.toggle('reading',on);r.hidden=!on;const db=$('#donebtn');if(db)db.hidden=on;if(on&&CM){CM=null;const ci=$('#chipin');if(ci)ci.hidden=true;const sg=$('#sug');if(sg)sg.innerHTML=''}
   if(on){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();renderRead()}else syncEd()}
