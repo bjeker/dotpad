@@ -234,9 +234,10 @@ function mixCard(parts){const rows=[],mask=[];let cr='',cm=[];const flush=()=>{r
   for(const [t,o] of parts){if(t==='\n'){flush();continue}for(const w0 of String(t).toUpperCase().split(/\s+/).filter(Boolean)){const w=w0.slice(0,BCOLS);if(cr&&(cr+' '+w).length>BCOLS)flush();if(cr){cr+=' ';cm.push(false)}cr+=w;for(let i=0;i<w.length;i++)cm.push(!!o)}}
   if(cr)flush();if(rows.length>BROWS)return null;while(rows.length<BROWS){rows.push('');mask.push(false)}return{rows,mask}}
 function factCard(list){for(let k=0;k<8;k++){const p=pick(list).split('|'),c=mixCard([[p[0]+':',1],[p[1],0]]);if(c)return c}return null}
-function dayCard(){const L=(typeof FACTS_DAY!=='undefined'?FACTS_DAY:[]);if(!L.length)return null;const now=new Date(),yr=now.getFullYear(),best=[];
-  L.forEach(l=>{const [md,y,t,pl]=l.split('|'),[m,d]=md.split('-').map(Number),dt=new Date(yr,m-1,d),diff=Math.round((dt-new Date(yr,now.getMonth(),now.getDate()))/864e5);const dd=Math.min(Math.abs(diff),Math.abs(diff+365),Math.abs(diff-365));if(dd<=3)best.push({dd,m,d,y,t,pl})});
-  if(!best.length)return null;const mn=Math.min(...best.map(x=>x.dd)),pool=best.filter(x=>x.dd===mn),x=pick(pool),head=mn===0?'ON THIS DAY:':MON[x.m-1]+' '+x.d+':';
+function dayCard(){const L=(typeof FACTS_DAY!=='undefined'?FACTS_DAY:[]);if(!L.length)return null;const now=new Date(),yr=now.getFullYear(),t0=new Date(yr,now.getMonth(),now.getDate()),best=[];
+  L.forEach(l=>{const [md,y,t,pl]=l.split('|'),[m,d]=md.split('-').map(Number),dt=new Date(yr,m-1,d),diff=Math.round((dt-t0)/864e5);const dd=Math.min(Math.abs(diff),Math.abs(diff+365),Math.abs(diff-365));if(dd<=7)best.push({dd,m,d,y,t,pl})});
+  if(!best.length)return null;const mn=Math.min(...best.map(x=>x.dd)),pool=best.filter(x=>x.dd===mn).sort((a,b)=>a.y-b.y),
+   x=pool[(yr*366+now.getMonth()*31+now.getDate())%pool.length],head=mn===0?'ON THIS DAY:':MON[x.m-1]+' '+x.d+':';
   return mixCard([[head,0],['\n',0],[x.t,1],['\n',0],[x.y+', '+x.pl,0]])||mixCard([[head,0],['\n',0],[x.t,1],['\n',0],[x.y,0]])}
 const WMO={0:'CLEAR SKY',1:'MOSTLY CLEAR',2:'PARTLY CLOUDY',3:'OVERCAST',45:'FOG',48:'ICY FOG',51:'LIGHT DRIZZLE',53:'DRIZZLE',55:'HEAVY DRIZZLE',56:'FREEZING DRIZZLE',57:'FREEZING DRIZZLE',61:'LIGHT RAIN',63:'RAIN',65:'HEAVY RAIN',66:'FREEZING RAIN',67:'FREEZING RAIN',71:'LIGHT SNOW',73:'SNOW',75:'HEAVY SNOW',77:'SNOW GRAINS',80:'RAIN SHOWERS',81:'RAIN SHOWERS',82:'HEAVY SHOWERS',85:'SNOW SHOWERS',86:'SNOW SHOWERS',95:'THUNDERSTORM',96:'STORM AND HAIL',99:'STORM AND HAIL'};
 const GEO={c:null,wx:null,askAt:0,wxAt:0,busy:{}};
@@ -478,11 +479,19 @@ document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e
   if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;
   if(ta.selectionStart!==ta.selectionEnd)return;const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),m=v.slice(ls,pos).match(/^(\s*)(- \[[ xX]\] |[-*] )(.*)$/);if(!m)return;
   e.preventDefault();if(!m[3].trim()){ta.setSelectionRange(ls,pos);edText(ta,'')}else edText(ta,'\n'+m[1]+(m[2].startsWith('- [')?'- [ ] ':m[2]))});
-/* fallback when the keyboard's backspace could not be cancelled: remove the whole marker */
-document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||!PREV||!isBack(e.inputType))return;const P=PREV;PREV=null;if(P.s!==P.e)return;
-  const ls=lineStart(P.v,P.s),k=P.v.slice(ls,P.s).match(/^(\s*)(- \[[ xX]\] |[-*] |#{1,3} )$/);if(!k)return;
-  const want=P.v.slice(0,ls+k[1].length)+P.v.slice(P.s);if(ta.value===want)return;
-  keepScroll(()=>{ta.value=want;ta.setSelectionRange(ls+k[1].length,ls+k[1].length);syncEd()})});
+/* fallback when the keyboard's backspace could not be cancelled (some IMEs report it as a composition update): remove the whole marker */
+const MK=/^(\s*)(- \[[ xX]\] |[-*] |#{1,3} )$/;
+function wholeMarker(ta,P){const ls=lineStart(P.v,P.s),k=P.v.slice(ls,P.s).match(MK);if(!k)return false;
+  const want=P.v.slice(0,ls+k[1].length)+P.v.slice(P.s);if(ta.value===want)return true;
+  const tail=P.v.slice(P.s),pre=P.v.slice(0,ls);
+  /* only act when the keyboard really removed text from inside this marker */
+  if(!(ta.value.length<P.v.length&&ta.value.startsWith(pre)&&ta.value.endsWith(tail)))return false;
+  keepScroll(()=>{ta.value=want;ta.setSelectionRange(ls+k[1].length,ls+k[1].length);syncEd()});return true}
+document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||!PREV)return;const P=PREV;PREV=null;if(P.s!==P.e)return;
+  if(!isBack(e.inputType)&&!(e.inputType==='insertCompositionText'||e.inputType===undefined||e.inputType===''))return;wholeMarker(ta,P)});
+document.addEventListener('keydown',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||e.key!=='Backspace'||!e.cancelable||ta.selectionStart!==ta.selectionEnd)return;
+  const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),k=v.slice(ls,pos).match(MK);if(!k)return;
+  e.preventDefault();ta.setSelectionRange(ls+k[1].length,pos);edText(ta,'')});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.tools button'))e.preventDefault()});
 /* tap a checkbox in the editor to tick it (no caret, no keyboard) */
 function cbHit(x,y){const m=$('#e-mirror');if(!m)return-1;const sp=[...m.querySelectorAll('.cbx')];
