@@ -137,11 +137,11 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .chipin:focus{border-color:var(--acc)}
 [hidden]{display:none!important}
 .mir .bl,.mir .cbx{position:relative;color:transparent}
-.mir .bl::after{content:'•';position:absolute;left:50%;top:0;transform:translateX(-50%);color:var(--acc);line-height:normal}
-.mir .cbx::after{content:'';position:absolute;left:50%;top:.3em;width:.82em;height:.82em;margin-left:-.41em;border:1.6px solid var(--ink);border-radius:50%;box-sizing:border-box}
+.mir .bl::after{content:'•';position:absolute;left:.18em;top:0;color:var(--acc);line-height:normal}
+.mir .cbx::after{content:'';position:absolute;left:.1em;top:.34em;width:.72em;height:.72em;border:1.6px solid var(--ink);border-radius:50%;box-sizing:border-box}
 .mir .cbx.on::after{background:var(--acc);border-color:var(--acc)}
 .mir .dn{color:var(--mut);text-decoration:line-through}
-.mir .hm{color:var(--acc);opacity:.7}
+.mir .hm{color:transparent}
 .mir .hh{-webkit-text-stroke:.5px currentColor}.mir .h1{-webkit-text-stroke:.85px currentColor}.mir .h3{-webkit-text-stroke:.3px currentColor}
 .tbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tbar::-webkit-scrollbar{display:none}.tbar .chip{flex:none}
 .sheet.reading .edwrap,.sheet.reading .tools{display:none}
@@ -260,7 +260,7 @@ function boardPick(){const o=[];o.push(['task',3,()=>std(pick(boardCards()))]);
   const t=o.reduce((a,x)=>a+x[1],0);let r=Math.random()*t,x=o[o.length-1];for(const y of o){r-=y[1];if(r<=0){x=y;break}}
   if(x[0]===BQ.last&&o.length>1)x=pick(o.filter(y=>y[0]!==BQ.last));BQ.last=x[0];return x[2]()}
 function boardMount(){if(view!=='tasks'||!$('#board'))return;if(BQ.cheer){const c=BQ.cheer;BQ.cheer=null;boardShow(true,c)}else if(!BQ.rows)boardShow(true);else boardPaint(BQ.rows,BQ.mask);
-  if(!BQ.tm)BQ.tm=setInterval(()=>{if(view!=='tasks'||document.hidden||ED||!$('#board')||BQ.busy||$('#sheet.open'))return;boardShow(true)},9000)}
+  if(!BQ.tm)BQ.tm=setInterval(()=>{if(view!=='tasks'||document.hidden||ED||!$('#board')||BQ.busy||$('#sheet.open'))return;boardShow(true)},20000)}
 
 /* ---------- icons ---------- */
 const IC={
@@ -421,7 +421,7 @@ function openEditor(id,type,preset){
    <textarea id="e-title" class="e-title" rows="1" placeholder="Title" autocomplete="off" enterkeyhint="next">${esc(it.title)}</textarea>
    <div class="meta-row only-task"><button class="chk ${it.done?'on':''}" id="e-done" data-act="edone" aria-label="Done"></button><span class="mono">DUE</span><input type="date" id="e-due" value="${esc(it.due||'')}"><button class="chip" data-act="due" data-d="0">TODAY</button><button class="chip" data-act="due" data-d="1">TMRW</button><button class="chip" data-act="due" data-d="-1">NONE</button></div>
    <div class="only-grocery"><div class="mono" style="margin-bottom:6px">AISLE</div><div class="meta-row" id="e-cats"></div></div>
-   <div class="edwrap"><div class="mir" id="e-mirror" aria-hidden="true"></div><textarea id="e-body" placeholder="Write here. Add links and tags with the buttons below.">${esc(it.body)}</textarea></div>
+   <div class="edwrap"><div class="mir" id="e-mirror" aria-hidden="true"></div><textarea id="e-body" placeholder="Write here. Add links and tags with the buttons below.">${esc(fromMD(it.body))}</textarea></div>
    <div class="md" id="e-read" hidden></div>
    <div class="pills" id="chips"></div>
    ${back.length?`<div><div class="mono" style="margin-bottom:6px">LINKED FROM</div><div class="meta-row">${back.map(b=>`<button class="chip" data-act="edit" data-id="${b.id}">${esc(prev(b.title,28))}</button>`).join('')}</div></div>`:''}
@@ -430,7 +430,7 @@ function openEditor(id,type,preset){
   <div class="sh-foot"><button class="btn danger" data-act="del">${ED.isNew?'DISCARD':'DELETE'}</button><button class="btn pri" data-act="close">DONE</button></div>`,'edit',it.type);
   fitTitle();setTimeout(fitTitle,60);setTimeout(fitTitle,350);syncEd();renderChips();renderCats();setTitlePh();setReading(!ED.isNew);
   if(ED.isNew&&!(preset&&preset.title))setTimeout(()=>{const t=$('#e-title');if(t)t.focus()},320)}
-function readEditor(){if(!ED||!$('#e-title'))return;const it=ED.it;it.title=$('#e-title').value.trim();it.body=$('#e-body').value.replace(/\s+$/,'');it.due=$('#e-due').value||''}
+function readEditor(){if(!ED||!$('#e-title'))return;const it=ED.it;it.title=$('#e-title').value.trim();it.body=toMD($('#e-body').value).replace(/\s+$/,'');it.due=$('#e-due').value||''}
 function finishEditor(){if(!ED)return;readEditor();const it=ED.it;extractTokens(it);
   if(!it.title&&!it.body){if(!ED.isNew){it.title='Untitled'}else return}
   if(!it.title)it.title=prev(it.body.split('\n')[0],60)||'Untitled';
@@ -455,11 +455,17 @@ function insertAtCaret(str,replaceFrom){const ta=$('#e-body');const a=replaceFro
   ta.value=ta.value.slice(0,a)+str+ta.value.slice(b);const p=a+str.length;ta.focus();ta.setSelectionRange(p,p);syncEd();updateSug()}
 
 /* ---------- editor text: live preview, bullets ---------- */
+/* list / heading markers are stored in the editor as ONE special-space character each, so a single backspace always removes the whole marker.
+   Notes are still saved, exported and rendered as ordinary markdown (see fromMD / toMD). */
+const MG={b:' ',c:' ',x:'　',h1:' ',h2:' ',h3:' '},MGC=Object.values(MG).join('');
+const MRE=new RegExp('^([ \\t]*)(['+MGC+'])'),LM=new RegExp('^([ \\t]*)(['+MG.b+MG.c+MG.x+'])(.*)$');
+const FROMG={[MG.b]:'- ',[MG.c]:'- [ ] ',[MG.x]:'- [x] ',[MG.h1]:'# ',[MG.h2]:'## ',[MG.h3]:'### '};
+function fromMD(t){return String(t||'').split('\n').map(l=>{let m=l.match(/^([ \t]*)- \[([ xX])\][ \t]*(.*)$/);if(m)return m[1]+(m[2]===' '?MG.c:MG.x)+m[3];
+  m=l.match(/^([ \t]*)(#{1,3})[ \t]+(.*)$/);if(m)return m[1]+MG['h'+m[2].length]+m[3];
+  m=l.match(/^([ \t]*)[-*][ \t]+(.*)$/);if(m)return m[1]+MG.b+m[2];return l}).join('\n')}
+function toMD(t){return String(t||'').split('\n').map(l=>{const m=l.match(MRE);return m?m[1]+FROMG[m[2]]+l.slice(m[0].length):l}).join('\n')}
 function mirrorHTML(t){let h=esc(t);
-  h=h.replace(/^([ \t]*)(- \[[xX]\])(.*)$/gm,'$1<span class="cbx on">$2</span><span class="dn">$3</span>')
-     .replace(/^([ \t]*)(- \[ \])/gm,'$1<span class="cbx">$2</span>')
-     .replace(/^([ \t]*)([-*])(?= )/gm,'$1<span class="bl">$2</span>')
-     .replace(/^(#{1,3})( .*)$/gm,(m,a,b)=>`<span class="hm">${a}</span><span class="hh h${a.length}">${b}</span>`);
+  h=h.replace(new RegExp('^([ \\t]*)(['+MGC+'])(.*)$','gm'),(m,ind,g,rest)=>g===MG.b?ind+'<span class="bl">'+g+'</span>'+rest:g===MG.c?ind+'<span class="cbx">'+g+'</span>'+rest:g===MG.x?ind+'<span class="cbx on">'+g+'</span><span class="dn">'+rest+'</span>':ind+'<span class="hm">'+g+'</span><span class="hh h'+(g===MG.h1?1:g===MG.h2?2:3)+'">'+rest+'</span>');
   h=h.replace(TAG_RE,'$1<span class="tg">#$2</span>');
   h=h.replace(LINK_RE,'<i class="br">[[</i><span class="wu">$1</span><i class="br">]]</i>');
   return h+' '}
@@ -467,39 +473,36 @@ function keepScroll(fn){const ta=$('#e-body'),sb=ta&&ta.closest('.sh-body'),st=s
 function syncEd(){const ta=$('#e-body'),m=$('#e-mirror');if(!ta||!m)return;keepScroll(()=>{m.innerHTML=mirrorHTML(ta.value);ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'})}
 function edText(ta,text){keepScroll(()=>{ta.focus({preventScroll:true});let ok=false;try{ok=text===''?document.execCommand('delete'):document.execCommand('insertText',false,text)}catch(e){}
   if(!ok){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}})}
-const LP=/^(\s*)(?:(#{1,3}) |(- \[[ xX]\] )|([-*] ))?(.*)$/;
 function lineFmt(kind){const ta=$('#e-body');if(!ta)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,ls=lineStart(v,a),eb=(b>a&&v[b-1]==='\n')?b-1:b;let le=v.indexOf('\n',eb);if(le<0)le=v.length;
-  const lines=v.slice(ls,le).split('\n'),pref={h1:'# ',h2:'## ',h3:'### ',b:'- ',c:'- [ ] '}[kind];if(!pref)return;
-  const P=lines.map(l=>{const m=l.match(LP);return{ind:m[1],t:m[2]?'h'+m[2].length:m[3]?'c':m[4]?'b':'n',mk:m[3]||'',text:m[5],blank:!l.trim()}}),nb=P.filter(x=>!x.blank),all=nb.length>0&&nb.every(x=>x.t===kind);
-  const out=P.map(x=>x.blank?(lines.length===1?x.ind+pref:''):all?x.ind+x.text:x.ind+(kind==='c'&&x.t==='c'?x.mk:pref)+x.text).join('\n');
+  const lines=v.slice(ls,le).split('\n'),G={h1:MG.h1,h2:MG.h2,h3:MG.h3,b:MG.b,c:MG.c}[kind];if(!G)return;
+  const KIND={[MG.b]:'b',[MG.c]:'c',[MG.x]:'c',[MG.h1]:'h1',[MG.h2]:'h2',[MG.h3]:'h3'};
+  const P=lines.map(l=>{const m=l.match(MRE);return m?{ind:m[1],g:m[2],t:KIND[m[2]],text:l.slice(m[0].length),blank:false}:{ind:l.match(/^[ \t]*/)[0],g:'',t:'n',text:l.replace(/^[ \t]*/,''),blank:!l.trim()}}),nb=P.filter(x=>!x.blank),all=nb.length>0&&nb.every(x=>x.t===kind);
+  const out=P.map(x=>x.blank?(lines.length===1?x.ind+G:''):all?x.ind+x.text:x.ind+(kind==='c'&&x.t==='c'?x.g:G)+x.text).join('\n');
   ta.focus();ta.setSelectionRange(ls,le);edText(ta,out);if(lines.length>1)ta.setSelectionRange(ls,ls+out.length)}
-const MK=/^([ \t]*)(- \[[ xX]\][ \t]+|[-*][ \t]+|#{1,3}[ \t]+|- \[[ xX]?\]?)$/;
-let PREV=null;
-const isBack=t=>/^delete.*Backward$|^deleteCompositionText$/.test(t||'');
-document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e-body')return;PREV={v:ta.value,s:ta.selectionStart,e:ta.selectionEnd};
-  if(isBack(e.inputType)&&e.cancelable&&ta.selectionStart===ta.selectionEnd){const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),k=v.slice(ls,pos).match(MK);
-    if(k){e.preventDefault();ta.setSelectionRange(ls+k[1].length,pos);edText(ta,'');return}}
-  if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;
-  if(ta.selectionStart!==ta.selectionEnd)return;const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),m=v.slice(ls,pos).match(/^(\s*)(- \[[ xX]\] |[-*] )(.*)$/);if(!m)return;
-  e.preventDefault();if(!m[3].trim()){ta.setSelectionRange(ls,pos);edText(ta,'')}else edText(ta,'\n'+m[1]+(m[2].startsWith('- [')?'- [ ] ':m[2]))});
-/* fallback when the keyboard's backspace could not be cancelled (some IMEs report it as a composition update): remove the whole marker */
-function wholeMarker(ta,P){const ls=lineStart(P.v,P.s),k=P.v.slice(ls,P.s).match(MK);if(!k)return false;
-  const want=P.v.slice(0,ls+k[1].length)+P.v.slice(P.s);if(ta.value===want)return true;
-  const tail=P.v.slice(P.s),pre=P.v.slice(0,ls);
-  /* only act when the keyboard really removed text from inside this marker */
-  if(!(ta.value.length<P.v.length&&ta.value.startsWith(pre)&&ta.value.endsWith(tail)))return false;
-  keepScroll(()=>{ta.value=want;ta.setSelectionRange(ls+k[1].length,ls+k[1].length);syncEd()});return true}
-document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||!PREV)return;const P=PREV;PREV=null;if(P.s!==P.e)return;
-  if(!isBack(e.inputType)&&!(e.inputType==='insertCompositionText'||e.inputType===undefined||e.inputType===''))return;wholeMarker(ta,P)});
-document.addEventListener('keydown',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||e.key!=='Backspace'||!e.cancelable||ta.selectionStart!==ta.selectionEnd)return;
-  const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),k=v.slice(ls,pos).match(MK);if(!k)return;
-  e.preventDefault();ta.setSelectionRange(ls+k[1].length,pos);edText(ta,'')});
+/* Enter on a list line continues the list; Enter on an empty list line ends it */
+document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e-body')return;
+  if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;if(!e.cancelable||ta.selectionStart!==ta.selectionEnd)return;
+  const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),m=v.slice(ls,pos).match(LM);if(!m)return;
+  e.preventDefault();if(!m[3].trim()){ta.setSelectionRange(ls+m[1].length,pos);edText(ta,'')}else edText(ta,'\n'+m[1]+(m[2]===MG.b?MG.b:MG.c))});
+/* a marker character that ends up away from the start of its line (lines joined by delete) is removed */
+document.addEventListener('input',e=>{const ta=e.target;if(!ta||ta.id!=='e-body')return;const v=ta.value;if(!new RegExp('[^\\n \\t]['+MGC+']').test(v))return;
+  const caret=ta.selectionStart;let out='',pos=0,np=caret;
+  v.split('\n').forEach((l,li)=>{const m=l.match(MRE),head=m?m[0].length:l.match(/^[ \t]*/)[0].length;let keep=l.slice(0,head),rest=l.slice(head);
+    for(let k=0;k<rest.length;k++){const ch=rest[k];if(MGC.includes(ch)){if(pos+head+k<caret)np--}else keep+=ch}
+    out+=(li?'\n':'')+keep;pos+=l.length+1});
+  if(out!==v){ta.value=out;ta.setSelectionRange(np,np);syncEd()}});
+/* clipboard: copy gives markdown; pasted markdown becomes editor markers when pasted at the start of a line */
+['copy','cut'].forEach(t=>document.addEventListener(t,e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||ta.selectionStart===ta.selectionEnd||!e.clipboardData)return;
+  e.clipboardData.setData('text/plain',toMD(ta.value.slice(ta.selectionStart,ta.selectionEnd)));e.preventDefault();if(t==='cut')edText(ta,'')}));
+document.addEventListener('paste',e=>{const ta=e.target;if(!ta||ta.id!=='e-body'||!e.clipboardData)return;const t=e.clipboardData.getData('text');if(!t)return;e.preventDefault();
+  const v=ta.value,pos=ta.selectionStart,atStart=!v.slice(lineStart(v,pos),pos).trim()&&!new RegExp('['+MGC+']').test(v.slice(lineStart(v,pos),pos));
+  const clean=t.replace(/\r\n?/g,'\n');edText(ta,atStart?fromMD(clean):clean.split('\n').map((l,i)=>i?fromMD(l):l).join('\n'))});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.tools button'))e.preventDefault()});
 /* tap a checkbox in the editor to tick it (no caret, no keyboard) */
 function cbHit(x,y){const m=$('#e-mirror');if(!m)return-1;const sp=[...m.querySelectorAll('.cbx')];
   for(let k=0;k<sp.length;k++){const r=sp[k].getBoundingClientRect(),cx=(r.left+r.right)/2;if(Math.abs(x-cx)<=18&&y>=r.top-7&&y<=r.bottom+7)return k}return-1}
-function toggleCheckAt(k){const ta=$('#e-body'),re=/^[ \t]*- \[[ xX]\]/gm;let m,i=0;
-  while((m=re.exec(ta.value))){if(i++===k){const pos=m.index+m[0].length-2;ta.setRangeText(ta.value[pos]===' '?'x':' ',pos,pos+1,'preserve');ta.dispatchEvent(new Event('input',{bubbles:true}));return}}}
+function toggleCheckAt(k){const ta=$('#e-body'),re=new RegExp('^[ \\t]*(['+MG.c+MG.x+'])','gm');let m,i=0;
+  while((m=re.exec(ta.value))){if(i++===k){const pos=m.index+m[0].length-1;ta.setRangeText(ta.value[pos]===MG.c?MG.x:MG.c,pos,pos+1,'preserve');ta.dispatchEvent(new Event('input',{bubbles:true}));return}}}
 document.addEventListener('mousedown',e=>{if(!e.target||e.target.id!=='e-body')return;const k=cbHit(e.clientX,e.clientY);if(k<0)return;e.preventDefault();toggleCheckAt(k)});
 
 /* ---------- read mode (rendered markdown) ---------- */
@@ -509,7 +512,7 @@ function caretFromTap(x,y){const ta=$('#e-body'),r=$('#e-read');if(!ta||!r)retur
   let b=document.elementFromPoint(x,y);b=b&&b.closest&&b.closest('[data-l]');if(!b||!r.contains(b)){let best=1e9;bl.forEach(el=>{const q=el.getBoundingClientRect(),d=y<q.top?q.top-y:y>q.bottom?y-q.bottom:0;if(d<best){best=d;b=el}})}
   const li=+b.dataset.l,l=lines[li]||'';let start=0;for(let k=0;k<li;k++)start+=lines[k].length+1;
   const t=b.querySelector('.md-t')||(b.classList.contains('md-p')||b.classList.contains('md-h')?b:null);let col=l.length;
-  if(t){const m=l.match(/^(\s*- \[[ xX]\] ?|\s*[-*] |#{1,3} )/),pre=b.classList.contains('md-p')?0:(m?m[0].length:0);let off=null;
+  if(t){const m=l.match(MRE),pre=b.classList.contains('md-p')?0:(m?m[0].length:0);let off=null;
     try{if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(x,y);if(c&&t.contains(c.offsetNode))off=c.offset}else if(document.caretRangeFromPoint){const c=document.caretRangeFromPoint(x,y);if(c&&t.contains(c.startContainer))off=c.startOffset}}catch(e){}
     if(off==null){const q=t.getBoundingClientRect();off=x<=q.left?0:x>=q.right?l.length-pre:Math.round((x-q.left)/q.width*(l.length-pre))}
     col=Math.max(0,Math.min(l.length,pre+off))}
@@ -521,7 +524,7 @@ function renderMD(t){let h='';String(t||'').split('\n').forEach((l,i)=>{let m;
   if(m=l.match(/^(\s*)- \[([ xX])\] ?(.*)$/)){const on=m[2]!==' ';h+=`<div data-l="${i}" class="md-li md-cb ${on?'done':''}" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px" ><span class="cbw" data-act="mdcheck" data-i="${i}"><span class="chk ${on?'on':''}"></span></span><span class="md-t">${esc(m[3])}</span></div>`;return}
   if(m=l.match(/^(\s*)[-*] (.*)$/)){h+=`<div data-l="${i}" class="md-li" style="margin-left:${Math.floor(m[1].replace(/\t/g,'  ').length/2)*18}px"><span class="md-b">•</span><span class="md-t">${esc(m[2])}</span></div>`;return}
   h+=`<div data-l="${i}" class="md-p">${esc(l)}</div>`});return h}
-function renderRead(){const r=$('#e-read'),ta=$('#e-body');if(!r||!ta)return;r.innerHTML=ta.value.trim()?renderMD(ta.value):'<div class="md-p" style="color:var(--mut)">Tap to write.</div>'}
+function renderRead(){const r=$('#e-read'),ta=$('#e-body');if(!r||!ta)return;r.innerHTML=toMD(ta.value).trim()?renderMD(toMD(ta.value)):'<div class="md-p" style="color:var(--mut)">Tap to write.</div>'}
 function setReading(on){RD=on;const s=$('#sheet'),r=$('#e-read');if(!s||!r)return;s.classList.toggle('reading',on);r.hidden=!on;const db=$('#donebtn');if(db)db.hidden=on;if(on&&CM){CM=null;const ci=$('#chipin');if(ci)ci.hidden=true;const sg=$('#sug');if(sg)sg.innerHTML=''}
   if(on){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();renderRead()}else syncEd()}
 
@@ -701,7 +704,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
    rmchip:()=>{if(!ED)return;const k=d.k==='l'?'links':'tags';ED.it[k]=ED.it[k].filter(x=>x!==d.t);renderChips();chipSug()},
    addlink:()=>openChipIn('link'),addtag:()=>openChipIn('tag'),chippick:()=>addChip(d.t),
    bullet:()=>lineFmt('b'),lf:()=>lineFmt(d.k),rdmode:()=>setReading(d.m==='read'),
-   mdcheck:()=>{const ta=$('#e-body');if(!ta)return;const L=ta.value.split('\n'),n=+d.i;L[n]=L[n].replace(/\[( |x|X)\]/,(m,c)=>c===' '?'[x]':'[ ]');ta.value=L.join('\n');syncEd();renderRead()},
+   mdcheck:()=>{const ta=$('#e-body');if(!ta)return;const L=ta.value.split('\n'),n=+d.i;L[n]=L[n].replace(new RegExp('['+MG.c+MG.x+']'),m=>m===MG.c?MG.x:MG.c);ta.value=L.join('\n');syncEd();renderRead()},
    noop:()=>{},boardnext:()=>{if(!BQ.busy)boardShow(true)},boardtog:()=>{S.settings.board=S.settings.board===false;save();render();openSettings()},loctog:()=>{S.settings.loc=S.settings.loc===false;save();if(locOn()){GEO.askAt=0;getGeo()}openSettings()},facttog:()=>{S.settings.facts=S.settings.facts===false;save();openSettings()},sndtog:()=>{S.settings.flip=!S.settings.flip;save();if(S.settings.flip)flipTick();openSettings()},totop:()=>{if(!ED)return;ED.it.order=minOrder()-1;toast('MOVED TO TOP')},
    gcreate:()=>openEditor(null,'note',{title:d.t}),
    ty:()=>{if(!ED)return;const prevT=ED.it.type;ED.it.type=d.t;
