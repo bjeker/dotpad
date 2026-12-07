@@ -70,7 +70,9 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .wl{text-decoration:underline;text-underline-offset:3px}
 .sec{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px}
 .sec .link{background:none;border:0;color:var(--acc);font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:4px}
-.note{display:block;padding:16px 18px;background:var(--surf);border:1px solid var(--line);border-radius:22px;margin-bottom:10px}
+.note{display:block;position:relative;padding:16px 50px 16px 18px;background:var(--surf);border:1px solid var(--line);border-radius:22px;margin-bottom:10px}
+.note .grip{position:absolute;right:0;top:0;bottom:0;margin:0;width:46px}
+.note.drag{position:relative;z-index:6;transition:none;border-color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.22)}.note.shift{transition:transform .18s}
 .note h3{margin:0 0 4px;font:600 19px/1.25 var(--serif);word-break:break-word}
 .note p{margin:0;color:var(--mut);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .note .meta{display:flex;gap:10px;margin-top:10px}
@@ -220,9 +222,7 @@ function boardCards(){const now=new Date(),td=now.toLocaleDateString('sv'),T=S.i
   const st=i=>!i.due?'OPEN':i.due<td?'LATE':i.due===td?'TODAY':'SOON';
   const greet=h<5?'NIGHT OWL':h<12?'GOOD MORNING':h<17?'GOOD AFTERNOON':'GOOD EVENING';
   c.push([bt(greet),bt(DOW[now.getDay()]+' '+pad(now.getDate())+' '+MON[now.getMonth()]),open.length?open.length+(open.length===1?' TASK OPEN':' TASKS OPEN'):'NOTHING OPEN',pick(['HAVE A GOOD ONE','LET US BEGIN','ONE STEP AT A TIME'])]);
-  if(open.length){const n=open[0],r=wrapRows(n.title,2);while(r.length<2)r.push('');c.push(['NEXT UP:',r[0],r[1],bt(n.due?(st(n)==='LATE'?'RUNNING LATE':st(n)==='TODAY'?'DUE TODAY':'DUE '+n.due.slice(5)):'NO RUSH')]);
-   c.push([...open.slice(0,3).map(i=>bt(i.title).slice(0,12).trimEnd().padEnd(12)+' '+st(i).padEnd(5)),'DEPARTURES']);
-   while(c[c.length-1].length<4)c[c.length-1].splice(c[c.length-1].length-1,0,'');}
+  if(open.length){const n=open[0],r=wrapRows(n.title,2);while(r.length<2)r.push('');c.push(['NEXT UP:',r[0],r[1],bt(n.due?(st(n)==='LATE'?'RUNNING LATE':st(n)==='TODAY'?'DUE TODAY':'DUE '+n.due.slice(5)):'NO RUSH')]);}
   const tot=dn+open.length;if(tot)c.push(['TODAY:',dn+' OF '+tot+' DONE',Math.round(100*dn/tot)+' PERCENT',open.length?pick(['KEEP GOING','NICE PACE','YOU GOT THIS']):'ALL CLEAR']);
   if(!open.length)c.push(['ALL CLEAR','NOTHING TO DO','GO ENJOY IT','BOARD IS EMPTY']);
   return c}
@@ -302,10 +302,12 @@ function extractTokens(it){let ch=false;const tags=[...(it.tags||[])],links=[...
   if(JSON.stringify(tags)!==JSON.stringify(it.tags||null)||JSON.stringify(links)!==JSON.stringify(it.links||null))ch=true;
   it.tags=tags;it.links=links;return ch}
 const byOrder=(a,b)=>((a.order||0)-(b.order||0))||(b.created-a.created);
-const minOrder=()=>{const o=S.items.filter(i=>i.type==='task'&&typeof i.order==='number').map(i=>i.order);return o.length?Math.min(...o):0};
-function fixOrder(){const T=S.items.filter(i=>i.type==='task'),miss=T.filter(t=>typeof t.order!=='number'||isNaN(t.order));if(!miss.length)return;
+const minOrder=(ty='task')=>{const o=S.items.filter(i=>i.type===ty&&typeof i.order==='number').map(i=>i.order);return o.length?Math.min(...o):0};
+function fixOrder(){['task','note'].forEach(ty=>{const T=S.items.filter(i=>i.type===ty),miss=T.filter(t=>typeof t.order!=='number'||isNaN(t.order));if(!miss.length)return;
   const has=T.filter(t=>!miss.includes(t)).map(t=>t.order),m=has.length?Math.min(...has):0;
-  miss.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:b.created-a.created).forEach((t,k)=>{t.order=m-miss.length+k})}
+  if(ty==='note')miss.sort((a,b)=>b.updated-a.updated);
+  else miss.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:b.created-a.created);
+  miss.forEach((t,k)=>{t.order=m-miss.length+k})})}
 function reindex(){fixOrder();const by=new Map(),back=new Map(),P=new Map();
   S.items.forEach(i=>by.set(i.title.trim().toLowerCase(),i));
   S.items.forEach(i=>{const p=parse(i);P.set(i.id,p);p.links.forEach(l=>{const t=by.get(l.toLowerCase());if(t&&t.id!==i.id){if(!back.has(t.id))back.set(t.id,[]);if(!back.get(t.id).includes(i))back.get(t.id).push(i)}})});
@@ -358,7 +360,7 @@ function tasksView(){
   const open=all.filter(i=>!i.done).sort(byOrder);
   const done=all.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   return boardHTML()+tagChips('task')+
-   (open.length?'<div id="tlist">'+open.map(taskRow).join('')+'</div>':emptyState('CLEAR','Nothing open. Tap + to add a task.'))+
+   (open.length?'<div id="tlist" data-reorder="task">'+open.map(taskRow).join('')+'</div>':emptyState('CLEAR','Nothing open. Tap + to add a task.'))+
    (done.length?`<div class="sec"><button class="link" style="color:var(--mut)" data-act="donetoggle">${showDone?'HIDE':'SHOW'} DONE (${done.length})</button>${showDone?'<button class="link" data-act="cleardone">CLEAR</button>':''}</div>${showDone?done.map(taskRow).join(''):''}`:'')}
 function groRow(i){return`<div class="row sm ${i.done?'done':''}" data-act="edit" data-id="${i.id}"><button class="chk ${i.done?'on':''}" data-act="toggle" data-id="${i.id}" aria-label="Toggle"></button><div class="grow t">${fmt(i.title)}</div></div>`}
 function groceryView(){
@@ -369,10 +371,10 @@ function groceryView(){
   if(done.length)h+=`<div class="sec"><span class="mono">IN BASKET (${done.length})</span><button class="link" data-act="clearchecked">CLEAR</button></div>`+done.map(groRow).join('');
   return h}
 function notesList(){const s=q.trim().toLowerCase();
-  const l=S.items.filter(i=>i.type==='note'&&tagOk(i)&&(!s||(i.title+' '+i.body).toLowerCase().includes(s))).sort((a,b)=>b.updated-a.updated);
+  const l=S.items.filter(i=>i.type==='note'&&tagOk(i)&&(!s||(i.title+' '+i.body).toLowerCase().includes(s))).sort(byOrder);
   if(!l.length)return emptyState('NONE',s?'No matches.':'No notes yet. Tap + to write one.');
-  return l.map(i=>{const p=IDX.P.get(i.id),bl=(IDX.back.get(i.id)||[]).length,d=new Date(i.updated);
-    return`<a class="note" data-act="edit" data-id="${i.id}"><h3>${fmt(i.title)}</h3>${i.body?`<p>${snip(i.body,160)}</p>`:''}${pillsHTML(p)}<div class="meta mono"><span>${MON[d.getMonth()]} ${d.getDate()}</span>${p.links.length?`<span>${p.links.length} LINKS</span>`:''}${bl?`<span>${bl} BACKLINKS</span>`:''}</div></a>`}).join('')}
+  return'<div id="nlist" data-reorder="note">'+l.map(i=>{const p=IDX.P.get(i.id),bl=(IDX.back.get(i.id)||[]).length,d=new Date(i.updated);
+    return`<a class="note" data-act="edit" data-id="${i.id}"><div class="grip" data-act="noop" aria-label="Drag to reorder"><svg viewBox="0 0 12 18" width="12" height="18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></div><h3>${fmt(i.title)}</h3>${i.body?`<p>${snip(i.body,160)}</p>`:''}${pillsHTML(p)}<div class="meta mono"><span>${MON[d.getMonth()]} ${d.getDate()}</span>${p.links.length?`<span>${p.links.length} LINKS</span>`:''}${bl?`<span>${bl} BACKLINKS</span>`:''}</div></a>`}).join('')+'</div>'}
 function notesView(){return`<input class="sq" id="sq" placeholder="Search notes" value="${esc(q)}" autocomplete="off" style="margin-bottom:6px">`+tagChips('note')+`<div id="list">${notesList()}</div>`}
 function graphView(){const f=G.filters;
   return`<div class="gov"><div class="chips" style="padding:0">${[['note','NOTES'],['task','TASKS'],['grocery','GROCERY'],['tag','TAGS']].map(([k,l])=>`<button class="chip ${f[k]?'on':''}" data-act="gf" data-k="${k}">${l}</button>`).join('')}</div></div><canvas id="gc"></canvas><div class="ginfo mono" id="ginfo"></div><div class="gcard" id="gcard"></div>`}
@@ -437,7 +439,7 @@ function finishEditor(){if(!ED)return;readEditor();const it=ED.it;extractTokens(
     if(ED.isNew&&!ED.catManual)it.cat=guessCat(it.title);
     if(ED.isNew&&it.title.includes(',')){const parts=it.title.split(',').map(x=>x.trim()).filter(Boolean);
       if(parts.length>1){parts.slice(1).forEach((t,k)=>S.items.push({...it,id:uid(),title:t,cat:ED.catManual?it.cat:guessCat(t),tags:[...it.tags],links:[...it.links],created:it.created+k+1,updated:it.updated+k+1}));it.title=parts[0];if(!ED.catManual)it.cat=guessCat(parts[0])}}}
-  if(it.type==='task'&&typeof it.order!=='number')it.order=minOrder()-1;
+  if((it.type==='task'||it.type==='note')&&typeof it.order!=='number')it.order=minOrder(it.type)-1;
   const ex=S.items.find(i=>i.id===it.id);
   if(ex){const changed=['title','body','due','cat','type','done'].some(k=>ex[k]!==it[k])||JSON.stringify([ex.tags||[],ex.links||[]])!==JSON.stringify([it.tags,it.links]);Object.assign(ex,it);if(changed)ex.updated=Date.now()}
   else{it.updated=Date.now();S.items.push(it)}
@@ -471,16 +473,16 @@ function lineFmt(kind){const ta=$('#e-body');if(!ta)return;const v=ta.value,a=ta
   const P=lines.map(l=>{const m=l.match(LP);return{ind:m[1],t:m[2]?'h'+m[2].length:m[3]?'c':m[4]?'b':'n',mk:m[3]||'',text:m[5],blank:!l.trim()}}),nb=P.filter(x=>!x.blank),all=nb.length>0&&nb.every(x=>x.t===kind);
   const out=P.map(x=>x.blank?(lines.length===1?x.ind+pref:''):all?x.ind+x.text:x.ind+(kind==='c'&&x.t==='c'?x.mk:pref)+x.text).join('\n');
   ta.focus();ta.setSelectionRange(ls,le);edText(ta,out);if(lines.length>1)ta.setSelectionRange(ls,ls+out.length)}
+const MK=/^([ \t]*)(- \[[ xX]\][ \t]+|[-*][ \t]+|#{1,3}[ \t]+|- \[[ xX]?\]?)$/;
 let PREV=null;
 const isBack=t=>/^delete.*Backward$|^deleteCompositionText$/.test(t||'');
 document.addEventListener('beforeinput',e=>{const ta=e.target;if(!ta||ta.id!=='e-body')return;PREV={v:ta.value,s:ta.selectionStart,e:ta.selectionEnd};
-  if(isBack(e.inputType)&&e.cancelable&&ta.selectionStart===ta.selectionEnd){const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),k=v.slice(ls,pos).match(/^(\s*)(- \[[ xX]\] |[-*] |#{1,3} )$/);
+  if(isBack(e.inputType)&&e.cancelable&&ta.selectionStart===ta.selectionEnd){const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),k=v.slice(ls,pos).match(MK);
     if(k){e.preventDefault();ta.setSelectionRange(ls+k[1].length,pos);edText(ta,'');return}}
   if(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph')return;
   if(ta.selectionStart!==ta.selectionEnd)return;const v=ta.value,pos=ta.selectionStart,ls=lineStart(v,pos),m=v.slice(ls,pos).match(/^(\s*)(- \[[ xX]\] |[-*] )(.*)$/);if(!m)return;
   e.preventDefault();if(!m[3].trim()){ta.setSelectionRange(ls,pos);edText(ta,'')}else edText(ta,'\n'+m[1]+(m[2].startsWith('- [')?'- [ ] ':m[2]))});
 /* fallback when the keyboard's backspace could not be cancelled (some IMEs report it as a composition update): remove the whole marker */
-const MK=/^(\s*)(- \[[ xX]\] |[-*] |#{1,3} )$/;
 function wholeMarker(ta,P){const ls=lineStart(P.v,P.s),k=P.v.slice(ls,P.s).match(MK);if(!k)return false;
   const want=P.v.slice(0,ls+k[1].length)+P.v.slice(P.s);if(ta.value===want)return true;
   const tail=P.v.slice(P.s),pre=P.v.slice(0,ls);
@@ -554,9 +556,9 @@ function openTagSheet(tag){const l=S.items.filter(i=>(IDX.P.get(i.id)||{tags:[]}
 
 /* ---------- drag to reorder tasks ---------- */
 let DR=null,noClick=0;
-function dragStart(e,grip){const row=grip.closest('.row'),list=$('#tlist'),main=$('#main');if(!row||!list)return;
+function dragStart(e,grip){const row=grip.closest('.row,.note'),list=row&&row.parentElement,main=$('#main');if(!row||!list||!list.dataset.reorder)return;
   const rows=[...list.children],st=main.scrollTop,info=rows.map(r=>{const b=r.getBoundingClientRect();return{el:r,h:b.height,mid:b.top+st+b.height/2}}),oi=rows.indexOf(row);
-  DR={row,rows:info,oi,ni:oi,sy:e.clientY,cy:e.clientY,st,h:info[oi].h+8,pid:e.pointerId};
+  DR={row,ty:list.dataset.reorder,rows:info,oi,ni:oi,sy:e.clientY,cy:e.clientY,st,h:info[oi].h+(parseFloat(getComputedStyle(row).marginBottom)||8),pid:e.pointerId};
   try{grip.setPointerCapture(e.pointerId)}catch(x){}
   row.classList.add('drag');rows.forEach(r=>{if(r!==row)r.classList.add('shift')});document.body.classList.add('dragging');
   if(navigator.vibrate)navigator.vibrate(8);DR.timer=setInterval(dragTick,16)}
@@ -566,7 +568,7 @@ function dragUpdate(){if(!DR)return;const dy=(DR.cy-DR.sy)+($('#main').scrollTop
   others.forEach((o,j)=>{let t=0;if(j>=DR.oi&&j<ni)t=-DR.h;else if(j<DR.oi&&j>=ni)t=DR.h;o.el.style.transform=t?`translateY(${t}px)`:''})}
 function dragEnd(cancel){const D=DR;if(!D)return;DR=null;clearInterval(D.timer);document.body.classList.remove('dragging');noClick=Date.now()+150;
   if(!cancel&&D.ni!==D.oi){const ids=D.rows.map(r=>r.el.dataset.id),mv=ids.splice(D.oi,1)[0];ids.splice(D.ni,0,mv);
-    const all=S.items.filter(i=>i.type==='task').sort(byOrder),vis=new Set(ids),pos=[];all.forEach((t,i)=>{if(vis.has(t.id))pos.push(i)});
+    const all=S.items.filter(i=>i.type===D.ty).sort(byOrder),vis=new Set(ids),pos=[];all.forEach((t,i)=>{if(vis.has(t.id))pos.push(i)});
     pos.forEach((p,k)=>{all[p]=S.items.find(i=>i.id===ids[k])});all.forEach((t,i)=>{t.order=i});commit()}
   else render()}
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.grip');if(g&&!DR){e.preventDefault();dragStart(e,g)}});
