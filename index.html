@@ -122,8 +122,12 @@ nav button.on{background:var(--ink);color:var(--bg)}
 .set{display:flex;flex-direction:column;gap:12px}
 .set h4{margin:14px 0 0}
 .set p{margin:0;color:var(--mut);font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:12px;letter-spacing:.05em;padding:10px 16px;border-radius:999px;opacity:0;transition:.25s;z-index:40;pointer-events:none;white-space:nowrap}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.pop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .18s}
+.pop.on{opacity:1;pointer-events:auto}
+.pop-card{width:100%;max-width:320px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);transform:scale(.94);transition:transform .18s}
+.pop.on .pop-card{transform:none}
+.pop-msg{font-family:var(--mono);font-size:12px;letter-spacing:.06em;line-height:1.6;text-transform:uppercase;text-align:center;padding:6px 4px 18px;white-space:pre-line}
+.pop-btns{display:flex;gap:10px}.pop-btns .btn{flex:1}
 .grip{width:40px;align-self:stretch;margin:-14px -8px -14px 0;display:flex;align-items:center;justify-content:center;touch-action:none;color:var(--mut);flex:none;user-select:none;-webkit-user-select:none}
 .row.drag{position:relative;z-index:6;transition:none;border-color:var(--acc);box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .row.shift{transition:transform .18s}
@@ -168,7 +172,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 </div>
 <div class="scrim" id="scrim" data-act="close"></div>
 <div class="sheet" id="sheet"></div>
-<div class="toast" id="toast"></div>
+<div class="pop" id="pop" role="alertdialog" aria-modal="true"><div class="pop-card"><div class="pop-msg" id="pop-msg"></div><div class="pop-btns" id="pop-btns"></div></div></div>
 <noscript>Dotpad needs JavaScript.</noscript>
 
 <script src="facts.js"></script>
@@ -190,7 +194,15 @@ const snip=(t,n)=>{const s=String(t||'').replace(/^[ \t]*- \[ \] /gm,'○ ').rep
   let h=esc(s).replace(TAG_RE,'$1<span class="tag">#$2</span>');const o=(h.match(/\u0001/g)||[]).length,c=(h.match(/\u0002/g)||[]).length;
   h=h.replace(/\u0001/g,'<span class="wl">').replace(/\u0002/g,'</span>');if(o>c)h+='</span>';return h};
 const lineStart=(v,a)=>a<=0?0:v.lastIndexOf('\n',a-1)+1;
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+/* every alert / confirmation is a centered popup (no browser alert boxes, no toasts) */
+let POPR=null;
+function popup(msg,opt){opt=opt||{};return new Promise(res=>{const p=$('#pop');if(POPR)POPR(false);
+  $('#pop-msg').textContent=msg;const bt=$('#pop-btns');bt.innerHTML=(opt.cancel?`<button class="btn" data-pop="0">${opt.cancel}</button>`:'')+`<button class="btn pri" data-pop="1">${opt.ok||'OK'}</button>`;
+  POPR=v=>{POPR=null;p.classList.remove('on');res(v)};p.classList.add('on');const b=bt.querySelector('[data-pop="1"]');if(b)b.focus({preventScroll:true})})}
+const toast=m=>{popup(m)};const confirmPop=(m,ok,cancel)=>popup(m,{ok:ok||'OK',cancel:cancel||'CANCEL'});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pop]');if(b&&POPR){e.stopPropagation();POPR(b.dataset.pop==='1');return}
+  if(POPR&&e.target.id==='pop')POPR(false)},true);
+document.addEventListener('keydown',e=>{if(POPR&&e.key==='Escape')POPR(false)});
 
 /* ---------- dot-matrix type (5x7) ---------- */
 const F={'0':'3E5149453E','1':'00427F4000','2':'4261514946','3':'2141454B31','4':'1814127F10','5':'2745454539','6':'3C4A494930','7':'0171090503','8':'3649494936','9':'064949291E',
@@ -716,7 +728,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
    due:()=>{const n=+d.d;if(n<0){$('#e-due').value='';return}const t=new Date();t.setDate(t.getDate()+n);$('#e-due').value=ymd(t)},
    ins:()=>{const ta=$('#e-body');ta.focus();insertAtCaret(d.s)},
    pick:()=>{const ta=$('#e-body'),before=ta.value.slice(0,ta.selectionStart),i=before.lastIndexOf('[[');insertAtCaret('[['+d.t+']] ',i)},
-   del:()=>{if(!ED)return;if(ED.isNew){ED=null;closeSheet();return}if(confirm('Delete this item?')){const id=ED.it.id;ED=null;S.items=S.items.filter(i=>i.id!==id);closeSheet()}},
+   del:()=>{if(!ED)return;if(ED.isNew){ED=null;closeSheet();return}confirmPop('Delete this item?','DELETE').then(y=>{if(!y||!ED)return;const id=ED.it.id;ED=null;S.items=S.items.filter(i=>i.id!==id);closeSheet()})},
    theme:()=>{S.settings.theme=d.t;save();applyTheme();openSettings()},
    export:()=>doExport(),
    import:()=>$('#imp').click()};
