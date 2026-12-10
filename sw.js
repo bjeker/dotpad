@@ -1,4 +1,4 @@
-const CACHE = 'dotpad-v28';
+const CACHE = 'dotpad-v38';
 const FILES = ['./', './index.html', './manifest.json', './facts.js', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
